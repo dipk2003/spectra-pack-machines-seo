@@ -8,6 +8,8 @@ import { DEFAULT_PHONE_COUNTRY, buildPhoneValue, getPhoneValidationMessage } fro
 import { createSpamShieldPayload } from '@/lib/spam-shield';
 import { getAttributionPayload } from '@/lib/attribution';
 import { trackAnalyticsEvent } from '@/lib/analytics';
+import QuoteReadinessGate from '@/components/forms/QuoteReadinessGate';
+import { assessQuoteQualification, createQuoteQualification } from '@/lib/quote-qualification';
 import styles from './GuideInquiryForm.module.css';
 
 type Props = {
@@ -19,6 +21,7 @@ type Props = {
 
 export default function GuideInquiryForm({ guideSlug, guideTitle, productSlug = '', source = 'blog-guide' }: Props) {
   const id = useId();
+  const [qualification, setQualification] = useState(createQuoteQualification);
   const submitting = useRef(false);
   const [form, setForm] = useState({ name: '', email: '', company: '', phoneCountry: DEFAULT_PHONE_COUNTRY, phoneNumber: '', location: '', message: '' });
   const [spamShield, setSpamShield] = useState(createSpamShieldPayload);
@@ -29,6 +32,8 @@ export default function GuideInquiryForm({ guideSlug, guideTitle, productSlug = 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
+    const readiness = assessQuoteQualification(qualification);
+    if (readiness.status !== 'ready') { setError(readiness.message); return; }
     const validation = getPhoneValidationMessage(form.phoneCountry, form.phoneNumber);
     if (validation) { setError(validation); return; }
     submitting.current = true;
@@ -42,7 +47,7 @@ export default function GuideInquiryForm({ guideSlug, guideTitle, productSlug = 
           name: form.name.trim(), email: form.email.trim(), company: form.company.trim(),
           phone: buildPhoneValue(form.phoneCountry, form.phoneNumber), productSlug,
           message: `${source === 'category-page' ? 'Machine category' : 'Guide'}: ${guideTitle}\nDelivery city/country: ${form.location.trim()}\n\n${form.message.trim()}`,
-          source, attribution: getAttributionPayload(), ...spamShield,
+          source, qualification, attribution: getAttributionPayload(), ...spamShield,
         }),
       });
       const result = await response.json().catch(() => null);
@@ -82,6 +87,7 @@ export default function GuideInquiryForm({ guideSlug, guideTitle, productSlug = 
             </div>
           ) : (
             <form onSubmit={submit} className={styles.form}>
+              <QuoteReadinessGate value={qualification} onChange={setQualification}>
               <SpamShieldFields
                 honeypotValue={spamShield.website} formStartedAt={spamShield.formStartedAt} turnstileToken={spamShield.turnstileToken}
                 onHoneypotChange={(value) => setSpamShield((current) => ({ ...current, website: value }))}
@@ -95,13 +101,14 @@ export default function GuideInquiryForm({ guideSlug, guideTitle, productSlug = 
                 onCountryCodeChange={(value) => setForm((current) => ({ ...current, phoneCountry: value }))}
                 onPhoneNumberChange={(value) => setForm((current) => ({ ...current, phoneNumber: value }))} />
               <div className={styles.row}>
-                <label className="form-group"><span className="form-label">Company</span><input className="form-input" name="company" autoComplete="organization" maxLength={160} value={form.company} onChange={(e) => setForm((current) => ({ ...current, company: e.target.value }))} /></label>
+                <label className="form-group"><span className="form-label">Company *</span><input required className="form-input" name="company" autoComplete="organization" maxLength={160} value={form.company} onChange={(e) => setForm((current) => ({ ...current, company: e.target.value }))} /></label>
                 <label className="form-group"><span className="form-label">Delivery city and country *</span><input className="form-input" name="location" required maxLength={200} placeholder="e.g. Pune, India" value={form.location} onChange={(e) => setForm((current) => ({ ...current, location: e.target.value }))} /></label>
               </div>
               <label className="form-group"><span className="form-label">Your requirement *</span><textarea className="form-input" name="message" required minLength={10} maxLength={3000} rows={4} placeholder="Product, pack dimensions, packaging material and output per hour" value={form.message} onChange={(e) => setForm((current) => ({ ...current, message: e.target.value }))} /></label>
               <p className={styles.privacy}>We use these details to respond to your enquiry. Read our <Link href="/privacy-policy">privacy policy</Link>.</p>
               {error ? <p className={styles.error} role="alert">{error}</p> : null}
               <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>{status === 'sending' ? 'Sending request…' : 'Request a Machine Quote'}</button>
+              </QuoteReadinessGate>
             </form>
           )}
         </div>

@@ -30,6 +30,8 @@ import { shouldBypassNextImageOptimization } from '@/lib/image-utils';
 import { createSpamShieldPayload } from '@/lib/spam-shield';
 import { getAttributionPayload } from '@/lib/attribution';
 import { trackAnalyticsEvent } from '@/lib/analytics';
+import QuoteReadinessGate from '@/components/forms/QuoteReadinessGate';
+import { assessQuoteQualification, createQuoteQualification } from '@/lib/quote-qualification';
 import {
   ArrowRight,
   Award,
@@ -59,6 +61,10 @@ const LEAD_MAGNET_POINTS = [
 ] as const;
 
 const MACHINE_INTEREST_OPTIONS = [
+  'Automatic Web Sealer with Shrink Tunnel - Bottles',
+  'Automatic Web Sealer with Shrink Tunnel - Boxes',
+  'Semi-Automatic Web Sealer with Shrink Tunnel - Bottles',
+  'Semi-Automatic Web Sealer with Shrink Tunnel - Boxes',
   'L-Sealer with Shrink Tunnel',
   'Band Sealer Machine',
   'Pallet Stretch Wrapping Machine',
@@ -86,7 +92,7 @@ const createInitialLeadForm = (): LeadPopupForm => ({
   email: '',
   phoneCountry: DEFAULT_PHONE_COUNTRY,
   phoneNumber: '',
-  machineInterest: MACHINE_INTEREST_OPTIONS[0],
+  machineInterest: '',
   message: '',
 });
 
@@ -101,6 +107,7 @@ export default function HomePageClient({
   initialCategories,
   initialHeroSettings,
 }: HomePageClientProps) {
+  const [qualification, setQualification] = useState(createQuoteQualification);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [showLeadPopup, setShowLeadPopup] = useState(false);
   const [leadForm, setLeadForm] = useState<LeadPopupForm>(createInitialLeadForm);
@@ -152,6 +159,8 @@ export default function HomePageClient({
 
   const submitLead = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const readiness = assessQuoteQualification(qualification);
+    if (readiness.status !== 'ready') { setLeadStatus('error'); setLeadErrorMessage(readiness.message); return; }
     const machineInterest = leadForm.machineInterest.trim();
     const message = leadForm.message.trim();
     const validationMessage = getPhoneValidationMessage(
@@ -175,6 +184,7 @@ export default function HomePageClient({
         message ||
         `Need quotation and machine recommendation for ${machineInterest || 'a packaging machine'}.`,
       source: 'homepage-lead-magnet',
+      qualification,
       attribution: getAttributionPayload(),
       website: leadSpamShield.website,
       formStartedAt: leadSpamShield.formStartedAt,
@@ -654,7 +664,7 @@ export default function HomePageClient({
             </button>
 
             <div className={styles.leadPopupIntro}>
-              <span className={styles.leadPopupBadge}>Free Quote Magnet</span>
+              <span className={styles.leadPopupBadge}>Machine purchase enquiry</span>
               <h3>Get pricing guidance, a machine shortlist, and a fast callback.</h3>
               <p>
                 Share your machine type and requirement. We will recommend the right Spectra Pack setup for
@@ -672,6 +682,7 @@ export default function HomePageClient({
             </div>
 
             <form onSubmit={submitLead} className={styles.leadForm}>
+              <QuoteReadinessGate value={qualification} onChange={setQualification}>
               <SpamShieldFields
                 honeypotValue={leadSpamShield.website}
                 formStartedAt={leadSpamShield.formStartedAt}
@@ -695,8 +706,8 @@ export default function HomePageClient({
                 />
               </label>
               <label>
-                Company
-                <input
+                Company *
+                <input required
                   type="text"
                   name="company"
                   placeholder="Company name"
@@ -733,6 +744,7 @@ export default function HomePageClient({
                   onChange={(event) => updateLeadForm('machineInterest', event.target.value)}
                   required
                 >
+                  <option value="" disabled>Select a machine</option>
                   {MACHINE_INTEREST_OPTIONS.map((option) => (
                     <option key={option} value={option}>
                       {option}
@@ -756,8 +768,9 @@ export default function HomePageClient({
               <p className={styles.leadFormNote}>
                 We use these details only for quotation and machine consultation.
               </p>
-              {leadStatus === 'success' && <p className={styles.leadSuccess}>Thank you. The catalog link has been sent to your email.</p>}
+              {leadStatus === 'success' && <p className={styles.leadSuccess}>Your purchase enquiry has been received. Our team will review the requirement and contact you.</p>}
               {leadStatus === 'error' && <p className={styles.leadError}>{leadErrorMessage || 'Please complete required details or retry.'}</p>}
+              </QuoteReadinessGate>
             </form>
           </div>
         </div>

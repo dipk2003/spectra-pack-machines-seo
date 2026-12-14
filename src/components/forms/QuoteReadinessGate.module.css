@@ -1,0 +1,12 @@
+.panel { padding: 1rem; border: 1px solid #cbded3; border-radius: 12px; background: #f4f8f6; color: #17382a; min-width: 0; }
+.panel h3 { color: #17382a; margin: 0 0 .5rem; font-size: 1.05rem; }
+.panel p { margin: 0 0 1rem; color: #405b4e; font-size: .9rem; line-height: 1.6; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .85rem; }
+.grid label { display: grid; gap: .4rem; min-width: 0; font-size: .85rem; font-weight: 600; }
+.panel :global(.form-input) { width: 100%; min-width: 0; color: #17382a; background: #fff; border-color: #b6cbbf; }
+.panel small { display: block; margin-top: .85rem; color: #405b4e; font-size: .8rem; line-height: 1.5; }
+.panel a { color: #075e42; text-decoration: underline; }
+.guidance { margin-top: 1rem; padding: .85rem; border: 1px solid #cbded3; border-radius: 8px; background: #fff; font-size: .9rem; line-height: 1.6; }
+.guidance p { margin-bottom: .5rem; }
+.panel .ready { margin: 1rem 0 0; color: #075e42; }
+@media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }

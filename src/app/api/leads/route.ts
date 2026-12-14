@@ -13,6 +13,7 @@ import {
   SilentSpamBlockError,
 } from '@/lib/public-form-protection';
 import { enforceMappedRateLimit } from '@/lib/rate-limit';
+import { qualifyQuoteLeadInput, QuoteQualificationError } from '@/lib/quote-qualification';
 import {
   isSupabaseConfigured,
   SUPABASE_ADMIN_CONFIG_MESSAGE,
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await readPublicFormInput(req);
     await enforcePublicFormProtection(req, body);
-    const leadInput = normalizeLeadInput(body);
+    const leadInput = normalizeLeadInput(qualifyQuoteLeadInput(body));
     const lead = await createLead(leadInput);
     let emailSent = false;
     let ownerEmailSent = false;
@@ -67,6 +68,12 @@ export async function POST(req: NextRequest) {
       { status: 201, headers: rateLimit.headers },
     );
   } catch (error) {
+    if (error instanceof QuoteQualificationError) {
+      return NextResponse.json(
+        { error: error.message, code: error.status === 'not-ready' ? 'QUOTE_NOT_READY' : 'QUOTE_DETAILS_REQUIRED' },
+        { status: error.status === 'not-ready' ? 422 : 400, headers: rateLimit.headers },
+      );
+    }
     if (error instanceof SilentSpamBlockError) {
       return NextResponse.json(
         { success: true, id: '', emailSent: false },

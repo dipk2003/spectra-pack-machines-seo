@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');const path=require('node:path');
+process.env.NEXT_PUBLIC_GOOGLE_ADS_ID='AW-123456789';process.env.NEXT_PUBLIC_GOOGLE_ADS_LEAD_CONVERSION_LABEL='fixture-label';
+const storage=()=>{const s=new Map;return{getItem:k=>s.get(k)||null,setItem:(k,v)=>s.set(k,v),removeItem:k=>s.delete(k)}};
+const local=storage();local.setItem('spectra-analytics-consent-v1','granted');const commands=[],events=[];
+global.window={location:new URL('http://localhost:3031/contact'),localStorage:local,sessionStorage:storage(),dataLayer:[],gtag:(...args)=>commands.push(args)};
+global.document={referrer:'',getElementById:()=>({}),createElement:()=>({}),head:{appendChild:()=>{}}};
+global.fetch=async(url,options)=>{assert.equal(url,'/api/analytics/events','Tests must not send external requests');events.push(JSON.parse(options.body));return new Response('{}',{status:200})};
+const {trackAnalyticsEvent}=require(path.resolve(process.argv[2] || path.resolve(__dirname,'..'),'src/lib/analytics.ts'));
+trackAnalyticsEvent('generate_lead',{surface:'quotation-modal'});assert.equal(events.length,0,'No CRM ID means no buyer conversion');
+trackAnalyticsEvent('quotation_form_started',{surface:'homepage-lead-magnet'});assert.equal(events[0].event_name,'quotation_form_started');assert.equal(commands.filter(c=>c[0]==='event'&&c[1]==='conversion').length,0,'Funnel-start events are not buyer conversions');
+trackAnalyticsEvent('generate_lead',{surface:'quotation-modal',metadata:{record_id:'fixture_lead_0001'}});
+trackAnalyticsEvent('generate_lead',{surface:'quotation-modal',metadata:{record_id:'fixture_lead_0001'}});
+assert.equal(events.filter(e=>e.event_name==='generate_lead').length,1);assert.equal(commands.filter(c=>c[0]==='event'&&c[1]==='conversion').length,1);
+assert.equal(events.find(e=>e.event_name==='generate_lead').metadata.record_id,'fixture_lead_0001');
+console.log('Conversion contract: funnel-start events excluded; persisted lead IDs required; duplicate success events suppressed; no external network used.');

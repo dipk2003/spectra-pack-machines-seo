@@ -8,12 +8,15 @@ import { DEFAULT_PHONE_COUNTRY, buildPhoneValue, getPhoneValidationMessage } fro
 import { createSpamShieldPayload } from '@/lib/spam-shield';
 import { getAttributionPayload } from '@/lib/attribution';
 import { trackAnalyticsEvent } from '@/lib/analytics';
+import QuoteReadinessGate from '@/components/forms/QuoteReadinessGate';
+import { assessQuoteQualification, createQuoteQualification } from '@/lib/quote-qualification';
 import { X } from 'lucide-react';
 
 type Props = { products: ProductData[]; open: boolean; onClose: () => void };
 
 export default function QuotationModal({ products, open, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [qualification, setQualification] = useState(createQuoteQualification);
   const [selectedSlug, setSelectedSlug] = useState('');
   const [phoneCountry, setPhoneCountry] = useState(DEFAULT_PHONE_COUNTRY);
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -36,6 +39,8 @@ export default function QuotationModal({ products, open, onClose }: Props) {
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const readiness = assessQuoteQualification(qualification);
+    if (readiness.status !== 'ready') { window.alert(readiness.message); return; }
     const form = new FormData(event.currentTarget);
     const phoneError = getPhoneValidationMessage(phoneCountry, phoneNumber);
     if (phoneError) {
@@ -63,14 +68,14 @@ export default function QuotationModal({ products, open, onClose }: Props) {
           name: String(form.get('name') || ''), email: String(form.get('email') || ''),
           phone: buildPhoneValue(phoneCountry, phoneNumber), company: String(form.get('company') || ''),
           machineInterest: selectedProduct?.title || 'Help me choose a machine', productSlug: selectedProduct?.slug || '',
-          categorySlug: selectedProduct?.categorySlug || '', message, source: 'header-quotation-modal',
+          categorySlug: selectedProduct?.categorySlug || '', message, source: 'header-quotation-modal', qualification,
           attribution: getAttributionPayload(), website: spam.website, formStartedAt: spam.formStartedAt,
           turnstileToken: spam.turnstileToken,
         }),
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) throw new Error(typeof result?.error === 'string' ? result.error : 'Could not send enquiry. Please try again.');
-      if (result?.id) trackAnalyticsEvent('generate_lead', { surface: 'quotation-modal', metadata: { product_slug: selectedProduct?.slug || '' } });
+      if (result?.id) trackAnalyticsEvent('generate_lead', { surface: 'quotation-modal', metadata: { record_id: result.id, lead_source: 'header-quotation-modal', product_slug: selectedProduct?.slug || '' } });
       setSent(true);
       setSpam(createSpamShieldPayload());
     } catch (error) {
@@ -88,19 +93,21 @@ export default function QuotationModal({ products, open, onClose }: Props) {
           <h2 id="quotation-dialog-title">Request a machine quotation</h2>
           <p>Choose a machine or ask us to recommend one. Product dimensions are optional; our team can discuss them with you.</p>
           <form className="quotation-dialog__form" onSubmit={submit}>
+            <QuoteReadinessGate value={qualification} onChange={setQualification}>
             <SpamShieldFields honeypotValue={spam.website} formStartedAt={spam.formStartedAt} turnstileToken={spam.turnstileToken} onHoneypotChange={(website) => setSpam((current) => ({ ...current, website }))} onTurnstileTokenChange={(turnstileToken) => setSpam((current) => ({ ...current, turnstileToken }))} />
             <label>Name *<input className="form-input" name="name" autoComplete="name" required maxLength={120} /></label>
             <label>Email *<input className="form-input" name="email" type="email" autoComplete="email" required maxLength={200} /></label>
             <PhoneField label="Phone *" countryCode={phoneCountry} phoneNumber={phoneNumber} required onCountryCodeChange={setPhoneCountry} onPhoneNumberChange={setPhoneNumber} />
-            <label>Company<input className="form-input" name="company" autoComplete="organization" maxLength={160} /></label>
+            <label>Company *<input required className="form-input" name="company" autoComplete="organization" maxLength={160} /></label>
             <label>Machine *<select className="form-input" required value={selectedSlug} onChange={(event) => setSelectedSlug(event.target.value)}><option value="" disabled>Select a machine</option><option value="__help__">Help me choose a machine</option>{products.map((product) => <option key={product.slug} value={product.slug}>{product.title}</option>)}</select></label>
-            <label>Product to pack<input className="form-input" name="product" placeholder="e.g. bottles, pouches, cartons" maxLength={200} /></label>
+            <label>Product to pack *<input required className="form-input" name="product" placeholder="e.g. bottles, pouches, cartons" maxLength={200} /></label>
             <fieldset className="quotation-dialog__dimensions"><legend>Product dimensions (optional)</legend><div className="quotation-dialog__dimension-fields"><input className="form-input" name="width" type="number" min="0.01" step="any" inputMode="decimal" placeholder="Width" aria-label="Product width" /><input className="form-input" name="height" type="number" min="0.01" step="any" inputMode="decimal" placeholder="Height" aria-label="Product height" /><input className="form-input" name="depth" type="number" min="0.01" step="any" inputMode="decimal" placeholder="Length/depth" aria-label="Product length or depth" /><select className="form-input" name="dimensionUnit" aria-label="Dimension unit"><option value="mm">mm</option><option value="cm">cm</option><option value="in">inches</option></select></div></fieldset>
             <label>Required output<input className="form-input" name="output" placeholder="e.g. packs per minute" maxLength={100} /></label>
             <label>Delivery city/state *<input className="form-input" name="location" autoComplete="address-level2" required maxLength={200} /></label>
             <label>Additional requirements<textarea className="form-input" name="notes" rows={3} maxLength={3000} placeholder="Packaging material, pack style, or other details" /></label>
             <button className="btn btn-primary" type="submit" disabled={loading}>{loading ? 'Sending…' : 'Send enquiry'}</button>
             <small>We use your details to respond to this enquiry. See our <a href="/privacy-policy">Privacy Policy</a>.</small>
+            </QuoteReadinessGate>
           </form>
         </>}
       </div>

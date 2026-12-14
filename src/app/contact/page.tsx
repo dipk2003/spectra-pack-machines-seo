@@ -15,9 +15,13 @@ import { trackAnalyticsEvent } from '@/lib/analytics';
 import AnimatedSection from '@/components/ui/AnimatedSection';
 import { MapPin, Phone, Mail, Send, CheckCircle, ArrowUpRight } from 'lucide-react';
 import toast from 'react-hot-toast';
+import QuoteReadinessGate from '@/components/forms/QuoteReadinessGate';
+import { assessQuoteQualification, createQuoteQualification } from '@/lib/quote-qualification';
 import styles from './page.module.css';
 
 export default function ContactPage() {
+  const [qualification, setQualification] = useState(createQuoteQualification);
+  const [enquiryType, setEnquiryType] = useState<'purchase' | 'service'>('purchase');
   const [thankYouEmailSent, setThankYouEmailSent] = useState(false);
   const [products, setProducts] = useState<ProductData[]>(PRODUCTS);
   const [form, setForm] = useState({
@@ -36,7 +40,6 @@ export default function ContactPage() {
     dimensionsUnit: 'mm',
     requiredOutput: '',
     deliveryLocation: '',
-    purchaseTimeline: '',
     landingPage: '',
     message: '',
   });
@@ -64,7 +67,8 @@ export default function ContactPage() {
     const citySlug = params.get('city')?.trim() || '';
     const source = params.get('source')?.trim() || '';
 
-    if (machineInterest || productSlug || deliveryLocation || source) {
+    if (requestedService) setEnquiryType('service');
+    if (machineInterest || productSlug || deliveryLocation || source || requestedService) {
       setForm((current) => ({
         ...current,
         machineInterest: machineInterest || current.machineInterest,
@@ -84,6 +88,8 @@ export default function ContactPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const readiness = assessQuoteQualification(qualification);
+    if (enquiryType === 'purchase' && readiness.status !== 'ready') { toast.error(readiness.message); return; }
     const validationMessage = getPhoneValidationMessage(
       form.phoneCountry,
       form.phoneNumber,
@@ -103,7 +109,6 @@ export default function ContactPage() {
         form.productDepth ? `Product length/depth: ${form.productDepth} ${form.dimensionsUnit}` : '',
         form.requiredOutput.trim() ? `Required output: ${form.requiredOutput.trim()}` : '',
         form.deliveryLocation.trim() ? `Delivery location: ${form.deliveryLocation.trim()}` : '',
-        form.purchaseTimeline ? `Purchase timeline: ${form.purchaseTimeline}` : '',
         form.landingPage ? `Landing page: ${form.landingPage}` : '',
       ].filter(Boolean);
       const qualifiedMessage = [
@@ -123,7 +128,8 @@ export default function ContactPage() {
           productSlug: form.productSlug,
           categorySlug: form.categorySlug,
           message: qualifiedMessage || 'Please contact me about my packaging machine requirement.',
-          source: leadSource,
+          source: enquiryType === 'service' ? 'contact-service' : leadSource,
+          qualification: enquiryType === 'purchase' ? qualification : undefined,
           attribution: getAttributionPayload(),
           website: spamShield.website,
           formStartedAt: spamShield.formStartedAt,
@@ -134,7 +140,7 @@ export default function ContactPage() {
 
       if (res.ok) {
         const recordId = typeof data?.id === 'string' ? data.id.trim() : '';
-        if (recordId) {
+        if (recordId && enquiryType === 'purchase') {
           trackAnalyticsEvent('generate_lead', {
             surface: 'contact',
             metadata: {
@@ -166,10 +172,10 @@ export default function ContactPage() {
           dimensionsUnit: 'mm',
           requiredOutput: '',
           deliveryLocation: '',
-          purchaseTimeline: '',
           landingPage: '',
           message: '',
         });
+        setQualification(createQuoteQualification());
         setSpamShield(createSpamShieldPayload());
       } else {
         toast.error(typeof data?.error === 'string' ? data.error : 'Something went wrong. Please try again.');
@@ -201,7 +207,7 @@ export default function ContactPage() {
             {/* Form */}
             <AnimatedSection direction="left">
               <div className={styles.formCard}>
-                <h2 className={styles.formTitle}>Send us a Message</h2>
+                <h2 className={styles.formTitle}>{enquiryType === 'purchase' ? 'Request a machine quotation' : 'Machine service enquiry'}</h2>
                 {sent ? (
                   <div className={styles.successMsg}>
                     <CheckCircle size={48} />
@@ -214,6 +220,14 @@ export default function ContactPage() {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit}>
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="contact-enquiry-type">How can we help?</label>
+                      <select id="contact-enquiry-type" className="form-input" value={enquiryType} onChange={(event) => setEnquiryType(event.target.value as 'purchase' | 'service')}>
+                        <option value="purchase">Buy a packaging machine</option>
+                        <option value="service">Service or support for an existing machine</option>
+                      </select>
+                    </div>
+                    <QuoteReadinessGate enabled={enquiryType === 'purchase'} value={qualification} onChange={setQualification}>
                     <SpamShieldFields
                       honeypotValue={spamShield.website}
                       formStartedAt={spamShield.formStartedAt}
@@ -248,8 +262,8 @@ export default function ContactPage() {
                       />
                     </div>
                     <div className="form-group">
-                      <label className="form-label">Company</label>
-                      <input type="text" className="form-input" value={form.company}
+                      <label className="form-label">Company {enquiryType === 'purchase' ? '*' : '(optional)'}</label>
+                      <input type="text" className="form-input" required={enquiryType === 'purchase'} value={form.company}
                         onChange={(e) => setForm({...form, company: e.target.value})} placeholder="Your company name" />
                     </div>
                     <div className={styles.qualificationBlock}>
@@ -258,8 +272,8 @@ export default function ContactPage() {
                         <span>These details make the quotation faster and more accurate.</span>
                       </div>
                       <div className="form-group">
-                        <label className="form-label" htmlFor="contact-machine">Machine Interested In *</label>
-                        <select id="contact-machine" className="form-input" required value={form.productSlug || (form.machineInterest === 'Help me choose a machine' ? '__help__' : '')}
+                        <label className="form-label" htmlFor="contact-machine">Machine Interested In {enquiryType === 'purchase' ? '*' : '(optional)'}</label>
+                        <select id="contact-machine" className="form-input" required={enquiryType === 'purchase'} value={form.productSlug || (form.machineInterest === 'Help me choose a machine' ? '__help__' : '')}
                           onChange={(e) => {
                             const slug = e.target.value;
                             const product = products.find((item) => item.slug === slug);
@@ -294,8 +308,8 @@ export default function ContactPage() {
                       </div>
                       <div className={styles.formRow}>
                         <div className="form-group">
-                          <label className="form-label">What Product Do You Pack? *</label>
-                          <input type="text" className="form-input" required value={form.productToPack}
+                          <label className="form-label">What Product Do You Pack? {enquiryType === 'purchase' ? '*' : '(optional)'}</label>
+                          <input type="text" className="form-input" required={enquiryType === 'purchase'} value={form.productToPack}
                             onChange={(e) => setForm({...form, productToPack: e.target.value})} placeholder="Pouches, bottles, cartons..." />
                         </div>
                         <div className="form-group">
@@ -310,27 +324,17 @@ export default function ContactPage() {
                           <input type="text" className="form-input" required value={form.deliveryLocation}
                             onChange={(e) => setForm({...form, deliveryLocation: e.target.value})} placeholder="City, State" />
                         </div>
-                        <div className="form-group">
-                          <label className="form-label">Purchase Timeline</label>
-                          <select className="form-input" value={form.purchaseTimeline}
-                            onChange={(e) => setForm({...form, purchaseTimeline: e.target.value})}>
-                            <option value="">Select timeline</option>
-                            <option value="Immediately">Immediately</option>
-                            <option value="Within 1 month">Within 1 month</option>
-                            <option value="Within 1-3 months">Within 1–3 months</option>
-                            <option value="Researching options">Researching options</option>
-                          </select>
-                        </div>
                       </div>
                     </div>
                     <div className="form-group">
-                      <label className="form-label">Additional Requirement</label>
-                      <textarea className="form-input form-textarea" value={form.message}
-                        onChange={(e) => setForm({...form, message: e.target.value})} placeholder="Pack size, film type, automation level, or any special requirement..." />
+                      <label className="form-label">{enquiryType === 'service' ? 'Service details *' : 'Additional Requirement'}</label>
+                      <textarea className="form-input form-textarea" required={enquiryType === 'service'} value={form.message}
+                        onChange={(e) => setForm({...form, message: e.target.value})} placeholder={enquiryType === 'service' ? 'Existing machine/model, issue and service city...' : 'Pack size, film type, automation level, or any special requirement...'} />
                     </div>
                     <button type="submit" className="btn btn-primary btn-lg" disabled={loading} style={{ width: '100%' }}>
-                      {loading ? 'Sending...' : <>Send Message <Send size={16} /></>}
+                      {loading ? 'Sending...' : <>{enquiryType === 'service' ? 'Send service enquiry' : 'Request quotation'} <Send size={16} /></>}
                     </button>
+                    </QuoteReadinessGate>
                   </form>
                 )}
               </div>

@@ -14,6 +14,9 @@ import { CheckCircle, ChevronDown, ArrowRight, Phone } from 'lucide-react';
 import toast from 'react-hot-toast';
 import styles from './page.module.css';
 import { machinePriceSummary, type MachinePriceGuidance } from '@/lib/machine-price-guidance';
+import QuoteReadinessGate from '@/components/forms/QuoteReadinessGate';
+import { assessQuoteQualification, createQuoteQualification } from '@/lib/quote-qualification';
+
 
 function renderDescription(text: string) {
   return text.split(/(\*\*[^*\n]+\*\*)/g).map((part, index) => (
@@ -32,6 +35,7 @@ export default function ProductPageClient({
   allProducts: ProductData[];
   pricing?: MachinePriceGuidance;
 }) {
+  const [qualification, setQualification] = useState(createQuoteQualification);
   const categoryHref = `/products/category/${product.categorySlug || categoryToSlug(product.category)}`;
   const [form, setForm] = useState({
     name: '',
@@ -45,7 +49,6 @@ export default function ProductPageClient({
     dimensionsUnit: 'mm',
     requiredOutput: '',
     deliveryLocation: '',
-    purchaseTimeline: '',
     message: `I'm interested in ${product.title}. Please share pricing details.`,
   });
   const [loading, setLoading] = useState(false);
@@ -60,6 +63,8 @@ export default function ProductPageClient({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const readiness = assessQuoteQualification(qualification);
+    if (readiness.status !== 'ready') { toast.error(readiness.message); return; }
     trackAnalyticsEvent('quotation_form_submitted', { surface: 'product-page', metadata: { product_slug: product.slug } });
     setLoading(true);
     try {
@@ -71,7 +76,6 @@ export default function ProductPageClient({
         form.productDepth ? `Product length/depth: ${form.productDepth} ${form.dimensionsUnit}` : '',
         form.requiredOutput.trim() ? `Required output: ${form.requiredOutput.trim()}` : '',
         form.deliveryLocation.trim() ? `Delivery location: ${form.deliveryLocation.trim()}` : '',
-        form.purchaseTimeline ? `Purchase timeline: ${form.purchaseTimeline}` : '',
         form.message.trim() ? `Additional requirement: ${form.message.trim()}` : '',
         `Landing page: /products/${product.slug}`,
       ].filter(Boolean).join('\n');
@@ -85,6 +89,7 @@ export default function ProductPageClient({
           company: form.company,
           message: qualifiedMessage,
           source: `product-${product.slug}`,
+          qualification,
           machineInterest: product.title,
           productSlug: product.slug,
           categorySlug: product.categorySlug || categoryToSlug(product.category),
@@ -295,6 +300,7 @@ export default function ProductPageClient({
                     trackAnalyticsEvent('quotation_form_started', { surface: 'product-page', metadata: { product_slug: product.slug } });
                   }
                 }}>
+                  <QuoteReadinessGate value={qualification} onChange={setQualification}>
                   <SpamShieldFields
                     honeypotValue={spamShield.website}
                     formStartedAt={spamShield.formStartedAt}
@@ -314,7 +320,7 @@ export default function ProductPageClient({
                     <input type="tel" className="form-input" placeholder="Phone *" required value={form.phone}
                       onChange={(e) => setForm({ ...form, phone: e.target.value })} />
                   </div>
-                  <input type="text" className="form-input" placeholder="Company Name" value={form.company}
+                  <input type="text" className="form-input" placeholder="Company Name *" required value={form.company}
                     onChange={(e) => setForm({ ...form, company: e.target.value })} />
                   <div className={styles.formRow}>
                     <input type="text" className="form-input" placeholder="Product to pack *" required value={form.productToPack}
@@ -338,14 +344,6 @@ export default function ProductPageClient({
                   <div className={styles.formRow}>
                     <input type="text" className="form-input" placeholder="Delivery city & state *" required value={form.deliveryLocation}
                       onChange={(e) => setForm({ ...form, deliveryLocation: e.target.value })} />
-                    <select className="form-input" value={form.purchaseTimeline}
-                      onChange={(e) => setForm({ ...form, purchaseTimeline: e.target.value })}>
-                      <option value="">Purchase timeline</option>
-                      <option value="Immediately">Immediately</option>
-                      <option value="Within 1 month">Within 1 month</option>
-                      <option value="Within 1-3 months">Within 1–3 months</option>
-                      <option value="Researching options">Researching options</option>
-                    </select>
                   </div>
                   <textarea className="form-input form-textarea" placeholder="Your Message" value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })} />
@@ -353,6 +351,7 @@ export default function ProductPageClient({
                   <button type="submit" className="btn btn-accent btn-lg" disabled={loading} style={{ width: '100%' }}>
                     {loading ? 'Sending...' : 'Send Enquiry'}
                   </button>
+                  </QuoteReadinessGate>
                 </form>
               )}
             </AnimatedSection>
