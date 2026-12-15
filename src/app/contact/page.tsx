@@ -48,7 +48,7 @@ export default function ContactPage() {
   const [sent, setSent] = useState(false);
   const [spamShield, setSpamShield] = useState(createSpamShieldPayload);
   const headOfficeMap = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(COMPANY_INFO.headOffice)}`;
-  const factoryMap = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(COMPANY_INFO.factory)}`;
+  const factoryMap = COMPANY_INFO.factoryMapUrl;
   const phoneError = form.phoneNumber
     ? getPhoneValidationMessage(form.phoneCountry, form.phoneNumber)
     : '';
@@ -346,15 +346,16 @@ export default function ContactPage() {
                 <div className={styles.infoCard}>
                   <div className={styles.infoIcon}><MapPin size={22} /></div>
                   <div>
-                    <h3>Head Office</h3>
-                    <p>{COMPANY_INFO.headOffice}</p>
+                    <h3>Factory — Chinchoti, Vasai East</h3>
+                    <p>{COMPANY_INFO.factory}</p>
+                    <p><a href={factoryMap} target="_blank" rel="noopener noreferrer">Get factory directions</a></p>
                   </div>
                 </div>
                 <div className={styles.infoCard}>
                   <div className={styles.infoIcon}><MapPin size={22} /></div>
                   <div>
-                    <h3>Factory Address</h3>
-                    <p>{COMPANY_INFO.factory}</p>
+                    <h3>Head Office — Vasai West</h3>
+                    <p>{COMPANY_INFO.headOffice}</p>
                   </div>
                 </div>
                 <div className={styles.infoCard}>
@@ -377,15 +378,15 @@ export default function ContactPage() {
 
               <div className={styles.mapWrap}>
                 <div className={styles.mapHeader}>
-                  <h3>Find Us</h3>
-                  <p>Open the office or factory address directly in Google Maps.</p>
+                  <h3>Visit Our Factory</h3>
+                  <p>For machine demonstrations and factory visits, use our Chinchoti, Vasai East location. Call ahead to arrange your visit.</p>
                 </div>
                 <div className={styles.mapActions}>
-                  <a href={headOfficeMap} target="_blank" rel="noopener noreferrer" className={styles.mapLink}>
-                    Head Office <ArrowUpRight size={16} />
-                  </a>
                   <a href={factoryMap} target="_blank" rel="noopener noreferrer" className={styles.mapLink}>
-                    Factory Location <ArrowUpRight size={16} />
+                    Factory — Chinchoti <ArrowUpRight size={16} />
+                  </a>
+                  <a href={headOfficeMap} target="_blank" rel="noopener noreferrer" className={styles.mapLink}>
+                    Head Office — Vasai West <ArrowUpRight size={16} />
                   </a>
                 </div>
               </div>

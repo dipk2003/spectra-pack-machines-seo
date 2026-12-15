@@ -120,17 +120,18 @@ export default async function Footer() {
                   <MapPin size={14} className={styles.contactIcon} />
                   <div>
                     <p className={styles.contactLabel}>
-                      {hasSingleFacilityAddress ? 'Office & Factory' : 'Head Office'}
+                      {hasSingleFacilityAddress ? 'Office & Factory' : 'Factory — Chinchoti, Vasai East'}
                     </p>
-                    <p>{COMPANY_INFO.headOffice}</p>
+                    <p>{COMPANY_INFO.factory}</p>
+                    <a href={COMPANY_INFO.factoryMapUrl} target="_blank" rel="noopener noreferrer">Factory directions on Google Maps</a>
                   </div>
                 </div>
                 {!hasSingleFacilityAddress && (
                   <div className={styles.contactItem}>
                     <MapPin size={14} className={styles.contactIcon} />
                     <div>
-                      <p className={styles.contactLabel}>Factory</p>
-                      <p>{COMPANY_INFO.factory}</p>
+                      <p className={styles.contactLabel}>Head Office — Vasai West</p>
+                      <p>{COMPANY_INFO.headOffice}</p>
                     </div>
                   </div>
                 )}
