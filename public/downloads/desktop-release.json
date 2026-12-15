@@ -1,6 +1,6 @@
 {
-  "versionName": "1.2.1",
-  "url": "https://github.com/spectrapackmachines-cloud/Spectrapack-Machines/releases/download/crm-1.5.1/Spectra-CRM-Desktop-1.2.1-x64-Setup.exe",
-  "sha256": "a61a647b3e4d16c81a9155bfdd911d426acfd106e63d62310f5ff2b57139a563",
-  "notes": "Follow-up alarm popup and sound; one repeat after 15 minutes, snooze, dismissal and fresh assignment checks. Keep CRM signed in, online and running in the tray."
+  "versionName": "1.2.2",
+  "url": "https://github.com/spectrapackmachines-cloud/Spectrapack-Machines/releases/download/desktop-1.2.2/Spectra-CRM-Desktop-1.2.2-x64-Setup.exe",
+  "sha256": "e83c6090db1891c7c67ce03ba41cd1b845c01317fcfaa87e9844918edab0b792",
+  "notes": "Reduces alert bandwidth with change fingerprints and metadata-only updates. Follow-up checks remain every 30 seconds. Install after the matching CRM server deployment is live."
 }

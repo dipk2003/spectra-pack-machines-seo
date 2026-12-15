@@ -13,7 +13,7 @@ import { isManufacturedMachine } from '@/lib/manufacturing-scope';
 import { shouldBypassNextImageOptimization } from '@/lib/image-utils';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import styles from './CategoryHeroCarousel.module.css';
 import MachineWorkingVisual from './MachineWorkingVisual';
 import { getMachineOperationPreset } from './machine-operation-presets';
@@ -551,32 +551,16 @@ const getTitleSizeClass = (title: string) => {
 
 const HERO_IMAGE_SIZES =
   '(max-width: 900px) 100vw, (max-width: 1280px) 64vw, 1080px';
-const HERO_PRELOAD_WIDTHS = [640, 750, 828, 1080, 1200, 1920, 2048, 3840];
-
-const getHeroPreloadSource = (source: string, width = 1080) => {
-  const normalizedSource = source.trim();
-
-  if (shouldBypassNextImageOptimization(normalizedSource)) {
-    return normalizedSource;
-  }
-
-  if (
-    !normalizedSource.startsWith('/') &&
-    !normalizedSource.startsWith('https://')
-  ) {
-    return normalizedSource;
-  }
-
-  return `/_next/image?url=${encodeURIComponent(normalizedSource)}&w=${width}&q=86`;
-};
-
 export default function CategoryHeroCarousel({
   slides,
 }: CategoryHeroCarouselProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [isInteractionPaused, setIsInteractionPaused] = useState(false);
   const [isUserPaused, setIsUserPaused] = useState(false);
-  const isAutoPaused = isInteractionPaused || isUserPaused;
+  const heroRef=useRef<HTMLElement|null>(null);
+  const [offscreen,setOffscreen]=useState(false),[hidden,setHidden]=useState(false),[saveData,setSaveData]=useState(false);
+  useEffect(()=>{const visibility=()=>setHidden(document.hidden);visibility();document.addEventListener('visibilitychange',visibility);const connection=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection;setSaveData(!!connection?.saveData);const observer=new IntersectionObserver(entries=>setOffscreen(!entries[0]?.isIntersecting));if(heroRef.current)observer.observe(heroRef.current);return()=>{document.removeEventListener('visibilitychange',visibility);observer.disconnect();};},[]);
+  const isAutoPaused = isInteractionPaused || isUserPaused || offscreen || hidden || saveData;
 
   useEffect(() => {
     if (!slides.length) return undefined;
@@ -607,44 +591,6 @@ export default function CategoryHeroCarousel({
 
     return () => window.clearInterval(intervalId);
   }, [isAutoPaused, slides]);
-
-  useEffect(() => {
-    if (slides.length <= 1) return;
-
-    const currentIndex = getResolvedSlideIndex(activeIndex, slides);
-    const nextSlide = slides[(currentIndex + 1) % slides.length];
-    if (!nextSlide) return;
-
-    const nextAssetPreset = getHeroAssetPreset(nextSlide);
-    const imageSources = new Set(
-      [nextAssetPreset?.foreground ?? nextSlide.image]
-        .filter((source): source is string => Boolean(source?.trim()))
-        .map((source) => source.trim()),
-    );
-    const preloadedImages: HTMLImageElement[] = [];
-
-    const preloadTimer = window.setTimeout(() => {
-      imageSources.forEach((source) => {
-        const preloadedImage = new window.Image();
-        preloadedImage.decoding = 'async';
-
-        if (!shouldBypassNextImageOptimization(source)) {
-          preloadedImage.sizes = HERO_IMAGE_SIZES;
-          preloadedImage.srcset = HERO_PRELOAD_WIDTHS.map(
-            (width) => `${getHeroPreloadSource(source, width)} ${width}w`,
-          ).join(', ');
-        }
-
-        preloadedImage.src = getHeroPreloadSource(source);
-        preloadedImages.push(preloadedImage);
-      });
-    }, 180);
-
-    return () => {
-      window.clearTimeout(preloadTimer);
-      preloadedImages.length = 0;
-    };
-  }, [activeIndex, slides]);
 
   if (!slides.length) {
     return null;
@@ -700,6 +646,7 @@ export default function CategoryHeroCarousel({
 
   return (
     <section
+      ref={heroRef}
       className={styles.hero}
       role="region"
       aria-roledescription="carousel"

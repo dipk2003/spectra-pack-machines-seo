@@ -1,3 +1,7 @@
+## Version 1.2.2 — bandwidth reduction
+
+Uses a private change fingerprint for the 30-second alert check, then downloads only minimal lead metadata when it changes (or every five minutes). Customer names, phones, messages, notes and activity history are excluded from the native alert feed. Follow-up due-time checks still run every 30 seconds. App-release checks run every 15 minutes. Requires the matching CRM server revision/alerts routes; install after that server deployment is live. No new OS permissions.
+
 # Spectra CRM Desktop for Windows
 
 ## Version 1.2

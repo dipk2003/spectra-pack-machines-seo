@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminRequestContext } from '@/lib/admin-auth';
-import { createManualCrmLead, getCrmWorkspace } from '@/lib/crm';
+import { createManualCrmLead, getCrmWorkspace, getCrmAlertWorkspace } from '@/lib/crm';
 import {
   CRM_PRIVATE_HEADERS,
   crmErrorResponse,
@@ -23,6 +23,7 @@ export async function GET(req: NextRequest) {
   if (!viewer) return crmUnauthorizedResponse();
 
   try {
+    if(req.nextUrl.searchParams.get('mode')==='alerts')return NextResponse.json(await getCrmAlertWorkspace(viewer,Number(req.nextUrl.searchParams.get('offset')||'0')),{headers:CRM_PRIVATE_HEADERS});
     const workspace = await getCrmWorkspace(viewer, Number(req.nextUrl.searchParams.get('offset') || '0'));
     workspace.capabilities.permanentLeadDeletion = viewer.canManageTeam && (await getDeveloperAccess(await getServerSession(authOptions))).allowed;
     return NextResponse.json(workspace, { headers: CRM_PRIVATE_HEADERS });

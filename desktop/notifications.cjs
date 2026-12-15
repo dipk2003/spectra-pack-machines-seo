@@ -43,10 +43,11 @@ async function fetchWorkspace(fetchJson) {
   let offset = 0;
   let viewer;
   while (true) {
-    const page = await fetchJson(`/api/crm?offset=${offset}`);
+    const page = await fetchJson(`/api/crm?mode=alerts&offset=${offset}`);
     if (!page?.viewer?.userId || page.viewer.userId !== session.user.id || !Array.isArray(page.leads)) {
       throw new Error('CRM session changed.');
     }
+    if(viewer&&(viewer.role!==page.viewer.role||viewer.canViewAllLeads!==page.viewer.canViewAllLeads))throw new Error('CRM access changed.');
     viewer = page.viewer;
     leads.push(...page.leads);
     if (!page.hasMoreLeads) break;
@@ -59,3 +60,7 @@ async function fetchWorkspace(fetchJson) {
 }
 
 module.exports = { snapshotOf, diffNotifications, fetchWorkspace };
+
+// Fresh authorization is checked by the revision route on every tick. Metadata is memory-only.
+function createAlertReader(fetchJson,now=Date.now){let cached=null,revision='',at=0;return {clear(){cached=null;revision='';at=0;},async read(){const v=await fetchJson('/api/crm/revision');if(typeof v?.userId!=='string'||!/^[a-f0-9]{64}$/.test(v.revision||''))throw new Error('Invalid CRM revision.');const key=v.userId+':'+v.revision;if(cached&&key===revision&&now()-at<300000)return cached;const workspace=await fetchWorkspace(fetchJson);if(!workspace){this.clear();return null;}if(workspace.viewer.userId!==v.userId)throw new Error('CRM session changed.');cached=workspace;revision=key;at=now();return workspace;}};}
+module.exports.createAlertReader=createAlertReader;

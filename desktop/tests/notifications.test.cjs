@@ -49,7 +49,7 @@ test('all CRM pages are fetched and identity is rechecked after the scan', async
     return { viewer: { userId: 'staff' }, leads: [lead(path)], hasMoreLeads: path.endsWith('=0'), nextOffset: 750 };
   });
   assert.equal(data.leads.length, 2);
-  assert.deepEqual(paths, ['/api/auth/session', '/api/crm?offset=0', '/api/crm?offset=750', '/api/auth/session']);
+  assert.deepEqual(paths, ['/api/auth/session', '/api/crm?mode=alerts&offset=0', '/api/crm?mode=alerts&offset=750', '/api/auth/session']);
 });
 test('revocation, account changes and non-advancing pagination abort notifications', async () => {
   assert.equal(await fetchWorkspace(async () => ({})), null);
@@ -64,3 +64,9 @@ test('navigation is restricted to the exact HTTPS origin and safe OS handlers', 
   assert.equal(safeFilename('../../leads.csv'), 'leads.csv');
   assert.equal(safeFilename('CON.exe'), 'CRM-CON.exe');
 });
+
+const {createAlertReader}=require('../notifications.cjs');
+test('unchanged alert ticks transfer only revision; changes and periodic refresh rescan metadata',async()=>{let time=0,revision='a'.repeat(64),scans=0,denied=false;const fetcher=createAlertReader(async path=>{if(denied)throw new Error('Sign in required');if(path==='/api/crm/revision')return {userId:'staff',revision};if(path.includes('/session'))return {user:{id:'staff'}};scans++;return {viewer:{userId:'staff'},leads:[lead('a')],hasMoreLeads:false};},()=>time);await fetcher.read();assert.equal(scans,1);time=30000;await fetcher.read();assert.equal(scans,1);revision='b'.repeat(64);await fetcher.read();assert.equal(scans,2);time+=300000;await fetcher.read();assert.equal(scans,3);denied=true;await assert.rejects(fetcher.read(),/Sign in/);fetcher.clear();});
+test('account change cannot reuse prior metadata cache',async()=>{let user='staff',scans=0;const f=createAlertReader(async p=>p==='/api/crm/revision'?{userId:user,revision:'a'.repeat(64)}:p.includes('/session')?{user:{id:user}}:(scans++,{viewer:{userId:user},leads:[],hasMoreLeads:false}));await f.read();user='other';await f.read();assert.equal(scans,2);});
+
+test('role changes between alert pages abort the scan',async()=>{await assert.rejects(fetchWorkspace(async p=>p.includes('/session')?{user:{id:'staff'}}:p.endsWith('offset=0')?{viewer:{userId:'staff',role:'owner',canViewAllLeads:true},leads:[lead('a')],hasMoreLeads:true,nextOffset:750}:{viewer:{userId:'staff',role:'staff',canViewAllLeads:false},leads:[],hasMoreLeads:false}),/access changed/);});

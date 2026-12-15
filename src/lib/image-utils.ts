@@ -30,3 +30,6 @@ export const shouldBypassNextImageOptimization = (src: string) => {
 
   return false;
 };
+
+/** Bound WebGL photo texture bytes just like the responsive image poster. */
+export const machineTextureSource=(source:string)=>shouldBypassNextImageOptimization(source)||/\.(?:svg|gif)(?:[?#]|$)/i.test(source)?source:`/_next/image?url=${encodeURIComponent(source)}&w=1080&q=75`;

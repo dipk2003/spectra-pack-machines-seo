@@ -4,7 +4,7 @@ const { join } = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { execFile } = require('node:child_process');
 const { ORIGIN, HOME, trustedUrl, externalUrl, safeFilename } = require('./policy.cjs');
-const { snapshotOf, diffNotifications, fetchWorkspace } = require('./notifications.cjs');
+const { snapshotOf, diffNotifications, fetchWorkspace, createAlertReader } = require('./notifications.cjs');
 const {createAlarms}=require('./alarms.cjs');
 
 app.setAppUserModelId('com.spectrapackmachines.crm.desktop');
@@ -13,6 +13,8 @@ let win, tray, crmSession, settings, settingsPath;
 let quitting = false, polling = false, timer, connectionTimer, generation = 0;
 let previous = null, reminded = {}, activeUser = null;
 let alarms;
+const alertReader=createAlertReader(fetchJson);
+let nextReleaseCheck=0;
 let locationWanted = false, locationApproved = false, locationStatus = 'off', locationProcess, locationTimer, locationGeneration = 0;
 let pollStatus = 'Sign in to receive lead alerts';
 const visibleNotifications = new Set();
@@ -55,7 +57,7 @@ function clearNotices() {
 
 function resetAccount() {
   locationWanted = false; locationApproved = false; pauseLocation();
-  generation++; activeUser = null; previous = null; reminded = {}; clearNotices();
+  generation++; alertReader.clear(); activeUser = null; previous = null; reminded = {}; clearNotices();
   pollStatus = 'Sign in to receive lead alerts'; refreshTray(); sendState();
 }
 
@@ -165,7 +167,7 @@ async function poll() {
   polling = true;
   const token = generation;
   try {
-    const workspace = await fetchWorkspace(fetchJson);
+    const workspace = await alertReader.read();
     if (token !== generation || quitting) return;
     if (!workspace) { resetAccount(); return; }
     if (activeUser !== workspace.viewer.userId) {
@@ -189,6 +191,7 @@ async function poll() {
       });
     }
     try {
+      if(Date.now()<nextReleaseCheck)return;nextReleaseCheck=Date.now()+15*60*1000;
       const release=await fetchJson('/api/crm/release');
       if(token===generation&&typeof release.id==='string'&&settings.releaseSeen?.[activeUser]!==release.id){
         settings.releaseSeen={...(settings.releaseSeen||{}),[activeUser]:release.id};save();

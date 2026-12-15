@@ -39,3 +39,12 @@ export async function loadCompleteCrmWorkspace(
   }
   throw new Error('Could not load the CRM.');
 }
+
+/** Read only a private change fingerprint before an automatic full-list refresh. */
+export async function readCrmRevision(signal?:AbortSignal):Promise<string>{
+  const r=await fetch('/api/crm/revision',{cache:'no-store',credentials:'same-origin',signal:signal||AbortSignal.timeout(15000)});
+  if(!r.ok)throw new Error(r.status===401?'Please sign in again.':'CRM change check failed. Retry refresh.');
+  const d=await r.json();if(typeof d.userId!=='string'||!/^[a-f0-9]{64}$/.test(d.revision))throw new Error('Invalid CRM change check.');
+  return d.userId+':'+d.revision;
+}
+export const needsWorkspaceRefresh=(next:string,previous:string,lastFullAt:number,now=Date.now())=>next!==previous||now-lastFullAt>=300_000;

@@ -16,7 +16,7 @@ import LeadOverview, { LeadDateFilters } from '@/components/admin/LeadOverview';
 import overviewStyles from '@/components/admin/LeadOverview.module.css';
 import { crmSource, crmSourceLabel, crmArrival, crmArrivalLabel, crmInterest, crmRequirement, crmMatchesDate, type CrmDateFilter } from '@/lib/crm-presentation';
 import { isNewIncomingLead, isStaffFedLead } from '@/lib/crm-lead-origin';
-import { loadCompleteCrmWorkspace } from '@/lib/crm-workspace-loader';
+import { loadCompleteCrmWorkspace, readCrmRevision, needsWorkspaceRefresh } from '@/lib/crm-workspace-loader';
 import EmployeeProgress from '@/components/admin/EmployeeProgress';
 import { hasQuotation } from '@/lib/crm-followups';
 
@@ -35,7 +35,8 @@ export default function MobileCrm({canAccessDeveloper = false}: {canAccessDevelo
   const requestIds = useRef(new Map<string,string>());
   const request = useRef<AbortController | null>(null);
   const mutationVersion = useRef(0);
-  const refresh = useCallback(async () => {
+  const revisionRef=useRef(''),lastFullRef=useRef(0);
+  const refresh = useCallback(async (force=true) => {
     if (request.current) return;
     const controller = new AbortController(); request.current = controller;
     let timedOut = false;
@@ -43,6 +44,8 @@ export default function MobileCrm({canAccessDeveloper = false}: {canAccessDevelo
     const version = mutationVersion.current;
     setBusy(true);
     try {
+      const revision=await readCrmRevision(controller.signal);
+      if(!force&&!needsWorkspaceRefresh(revision,revisionRef.current,lastFullRef.current))return;
       const result = await loadCompleteCrmWorkspace(async offset => {
         const response = await fetch(offset ? `/api/crm?offset=${offset}` : '/api/crm', { cache: 'no-store', credentials: 'same-origin', signal: controller.signal });
         if (response.status === 401) { location.assign('/admin/login?callbackUrl=/admin/mobile'); throw new Error('Please sign in again.'); }
@@ -50,14 +53,14 @@ export default function MobileCrm({canAccessDeveloper = false}: {canAccessDevelo
         if (!response.ok) throw new Error(page.error || 'Could not load your leads.');
         return page as CrmWorkspace;
       });
-      if (version === mutationVersion.current && !controller.signal.aborted) { setData(result); setError(''); }
+      if (version === mutationVersion.current && !controller.signal.aborted) { setData(result);revisionRef.current=revision;lastFullRef.current=Date.now();setError(''); }
     } catch (error) { if (timedOut) setError('CRM refresh timed out. Check your connection and retry.'); else if (!controller.signal.aborted) setError(error instanceof Error ? error.message : 'Check your connection.'); }
     finally { window.clearTimeout(timer); if (request.current === controller) { request.current = null; setBusy(false); } }
   }, []);
   useEffect(() => { void refresh(); return () => { request.current?.abort(); request.current = null; }; }, [refresh]);
   useEffect(() => { if (new URLSearchParams(location.search).get('tab') === 'workspace') setTab('workspace'); }, []);
   useEffect(() => {
-    const tick = () => { if (document.visibilityState === 'visible' && navigator.onLine && window.SpectraCRM?.state.foreground !== false) void refresh(); };
+    const tick = () => { if (document.visibilityState === 'visible' && navigator.onLine && window.SpectraCRM?.state.foreground !== false) void refresh(false); };
     const timer = window.setInterval(tick, 60000);
     window.addEventListener('online', tick); window.addEventListener('spectra-native-state', tick);
     return () => { window.clearInterval(timer); window.removeEventListener('online', tick); window.removeEventListener('spectra-native-state', tick); };

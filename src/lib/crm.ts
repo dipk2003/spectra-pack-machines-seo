@@ -1045,3 +1045,12 @@ export async function updateCrmTeamMember(
   if (error) throwDatabaseError(error);
   return mapTeamRow(data as CrmTeamRow, viewer.userId);
 }
+
+/** Metadata-only alert feed: no names, notes, emails, phones or activity bodies. */
+export async function getCrmAlertWorkspace(viewer:CrmViewer,offset=0){
+  if(!Number.isSafeInteger(offset)||offset<0)throw new CrmValidationError('Invalid lead offset.');
+  let q=getSupabaseAdmin().from('leads').select('id,assigned_to,created_at,next_follow_up_at,status',{count:'exact'}).order('id').range(offset,offset+CRM_LEAD_LIMIT-1);
+  q=applyViewerLeadScope(q,viewer);const {data,error,count}=await q;if(error)throwDatabaseError(error);
+  const leads=(data||[]).map(r=>({id:r.id,assignedTo:r.assigned_to,createdAt:r.created_at,nextFollowUpAt:r.next_follow_up_at,status:r.status}));
+  return {viewer:{userId:viewer.userId,role:viewer.role,canViewAllLeads:viewer.canViewAllLeads},leads,hasMoreLeads:offset+leads.length<(count||0),nextOffset:offset+leads.length<(count||0)?offset+leads.length:null};
+}

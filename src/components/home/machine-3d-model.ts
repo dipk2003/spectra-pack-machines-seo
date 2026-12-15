@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { machineTextureSource } from '@/lib/image-utils';
 import type { MachineOperationPreset } from './machine-operation-presets';
 import { getPhotoLayers, type PhotoRect } from './machine-photo-layers';
 
@@ -86,7 +87,7 @@ export async function buildWorkingMachine(preset: MachineOperationPreset, source
     ? goldenBottle ? 'filled-liquid-bottles.webp' : source.includes('bottle-shrink') ? 'bottle-multipack.webp' : 'shrink-sleeved-bottle.webp'
     : preset.product === 'pouch' ? preset.kind === 'vacuum' ? 'vacuum-food-pouch.webp' : source.includes('atta') || preset.kind === 'powder' ? 'atta-pouch.webp' : 'sealed-grain-pouch.webp'
       : 'sealed-carton.webp';
-  const [photo, productPhoto] = await Promise.all([imageAt(source), imageAt('/images/hero/samples/' + sample)]);
+  const [photo, productPhoto] = await Promise.all([imageAt(machineTextureSource(source)), imageAt('/images/hero/samples/' + sample)]);
   const root = new T.Group();
   const width = 10;
   const height = width * photo.naturalHeight / photo.naturalWidth;

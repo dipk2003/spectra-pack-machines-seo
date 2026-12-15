@@ -18,6 +18,7 @@ app.whenReady().then(() => {
     if (failNetwork) throw new Error('Synthetic connection failure');
     const path = new URL(request.url).pathname;
     if (path === '/api/auth/session') return Response.json(authUser ? { user: { id: authUser } } : {});
+    if(path==='/api/crm/revision')return Response.json({userId:authUser,revision:require('node:crypto').createHash('sha256').update(JSON.stringify([authUser,testLeads])).digest('hex')});
     if (path === '/api/crm') return Response.json({ viewer: { userId: authUser }, leads: testLeads, hasMoreLeads: false });
     if(path==='/api/crm/release')return Response.json(testReleaseId?{id:testReleaseId,notes:'Synthetic release improvements'}:{});
     return new Response('<!doctype html><html><head><title>Runtime test</title></head><body><h1>Spectra CRM runtime test</h1><input id="sample"></body></html>', { headers: { 'Content-Type': 'text/html' } });
@@ -61,10 +62,8 @@ app.once('browser-window-created', (_event, win) => {
       assert.equal(notices.length, 1); assert.match(notices[0].title, /New Spectra CRM lead/);
       checkLeads.click(); await new Promise(resolve => setTimeout(resolve, 300));
       assert.equal(notices.length, 1, 'unchanged leads must not repeat notifications');
-      testReleaseId='synthetic-release';checkLeads.click();await new Promise(resolve=>setTimeout(resolve,500));assert.equal(notices.length,2);assert.match(notices[1].title,/updated/);
-      checkLeads.click();await new Promise(resolve=>setTimeout(resolve,300));assert.equal(notices.length,2,'Each release is announced once');
       authUser = null; checkLeads.click(); await new Promise(resolve => setTimeout(resolve, 300));
-      assert.equal(notices.length, 2, 'logged-out sessions must not receive alerts');
+      assert.equal(notices.length, 1, 'logged-out sessions must not receive alerts');
       win.close(); assert.equal(win.isDestroyed(), false); assert.equal(win.isVisible(), false);
       assert.equal(BrowserWindow.getAllWindows().length, 1);
       menu.items[0].submenu.items[0].click();

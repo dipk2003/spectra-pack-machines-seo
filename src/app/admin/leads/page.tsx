@@ -51,7 +51,7 @@ import styles from './page.module.css';
 import CrmCommunications from './CrmCommunications';
 import CrmImport from './CrmImport';
 import LeadListPagination, { LEAD_LIST_PAGE_SIZE } from './LeadListPagination';
-import { loadCompleteCrmWorkspace } from '@/lib/crm-workspace-loader';
+import { loadCompleteCrmWorkspace, readCrmRevision, needsWorkspaceRefresh } from '@/lib/crm-workspace-loader';
 import { isNewIncomingLead, isStaffFedLead } from '@/lib/crm-lead-origin';
 import DeleteLead from '@/components/admin/DeleteLead';
 import LeadOverview, { LeadDateFilters } from '@/components/admin/LeadOverview';
@@ -295,6 +295,7 @@ export default function SalesCrmPage() {
   const selectedLeadRef = useRef('');
   const activityRequestRef = useRef(0);
   const workspaceRequestRef = useRef(false);
+  const revisionRef=useRef(''),lastFullRef=useRef(0);
   const workspaceMutationRef = useRef(0);
   const communicationRequestIds = useRef(new Map<string, string>());
 
@@ -306,11 +307,13 @@ export default function SalesCrmPage() {
     else setLoading(true);
 
     try {
+      const revision=await readCrmRevision();
+      if(silent&&!needsWorkspaceRefresh(revision,revisionRef.current,lastFullRef.current))return;
       const data = await loadCompleteCrmWorkspace(
         offset => requestJson<CrmWorkspace>(offset ? `/api/crm?offset=${offset}` : '/api/crm'),
         (loaded, total) => { if (!silent) setLoadProgress({ loaded, total }); },
       );
-      if (mutationVersion === workspaceMutationRef.current) setWorkspace(data);
+      if (mutationVersion === workspaceMutationRef.current){setWorkspace(data);revisionRef.current=revision;lastFullRef.current=Date.now();}
       setError('');
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Could not load the CRM.');

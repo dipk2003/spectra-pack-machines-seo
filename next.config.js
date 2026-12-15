@@ -96,6 +96,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      {source:'/downloads/browser/Spectra-CRM-1.5.1.apk',destination:'https://github.com/spectrapackmachines-cloud/Spectrapack-Machines/releases/download/crm-1.5.1/Spectra-CRM-1.5.1.apk',permanent:false},
+      {source:'/downloads/browser/Spectra-CRM-1.5.1.apk.sha256',destination:'https://github.com/spectrapackmachines-cloud/Spectrapack-Machines/releases/download/crm-1.5.1/Spectra-CRM-1.5.1.apk.sha256',permanent:false},
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'www.spectrapackmachines.com' }],
@@ -157,6 +159,8 @@ const nextConfig = {
   },
   async headers() {
     return [
+      {source:'/images/:path*',headers:[{key:'Cache-Control',value:'public, max-age=86400, stale-while-revalidate=604800'}]},
+      {source:'/catalog/:path*',headers:[{key:'Cache-Control',value:'public, max-age=86400, stale-while-revalidate=604800'}]},
       {
         source: '/downloads/android-release.json',
         headers: [
