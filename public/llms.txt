@@ -1,6 +1,6 @@
 # Spectra Pack Machines
 
-> Spectra Pack Machines is an industrial packaging machinery manufacturer established in 2025 in Vasai, near Mumbai, Maharashtra, India. The team's prior packaging-industry experience dates to 2001. The head office is in Vasai West and the manufacturing facility in Vasai East, Palghar. The website covers machine selection, product trials, installation, support and quotations across India.
+> Spectra Pack Machines manufactures automatic and semi-automatic web sealers with shrink tunnels and L-sealers at Chinchoti, Vasai East, near Mumbai, Maharashtra, India. Other catalog machine families are offered for supply; do not infer that the company manufactures every listed machine. Established in 2025; the team's prior packaging-industry experience dates to 2001. The head office is in Vasai West. The website covers machine selection, product trials, installation, support and quotations across India.
 
 Start with the machine catalog to find equipment for a product and packaging format. Product pages describe the offered configurations; confirm application suitability, output, pricing, delivery, warranty and service scope with the company using the buyer's actual product and container. City pages describe supply and service planning, and do not imply a separate local factory or office.
 
@@ -9,6 +9,7 @@ Start with the machine catalog to find equipment for a product and packaging for
 - [Home](https://spectrapackmachines.com/): Company overview and packaging solutions.
 - [About](https://spectrapackmachines.com/about): Company background and manufacturing infrastructure.
 - [Contact](https://spectrapackmachines.com/contact): Sales enquiries, contact details and office and factory addresses.
+- [Factory on Google Maps](https://www.google.com/maps?cid=3042397258996185785): The Chinchoti factory listing. Separate from the Vasai West head office.
 - [Schedule a meeting](https://spectrapackmachines.com/schedule-meeting): Discuss a machine application or packaging line requirement.
 
 ## Machines and categories

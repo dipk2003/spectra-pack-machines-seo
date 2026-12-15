@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     default: `${COMPANY_INFO.name} | ${COMPANY_INFO.tagline}`,
     template: '%s | Spectra Pack Machines'
   },
-  description: 'Spectra Pack Machines manufactures shrink wrapping, sealing, vacuum packaging, filling and conveyor systems in Mumbai, with supply and support across India.',
+  description: 'Web sealer with shrink tunnel and L-sealer manufacturer in Vasai near Mumbai. Automatic and semi-automatic systems for bottle bundles and boxes, supplied across India.',
   keywords: ['packaging machine manufacturer in India', 'packing machine', 'Spectra Pack Machine', 'spectrapackmachine', 'shrink wrapping machine', 'sealing machine', 'band sealer machine', 'vacuum packaging machine', 'web sealer with shrink tunnel', 'conveyor systems', 'pallet stretch wrap machine'],
   authors: [{ name: 'Spectra Pack Machines' }],
   creator: COMPANY_INFO.name,
@@ -117,7 +117,7 @@ export default function RootLayout({
                 height: 607,
               },
               image: `${COMPANY_INFO.website}${COMPANY_INFO.logoPath}`,
-              description: 'Industrial packaging machinery business established in 2025 in Vasai, Maharashtra, India. The team brings packaging-industry experience dating to 2001. Equipment includes filling, wrapping, sealing, vacuum packing and conveyors.',
+              description: 'Web sealer with shrink tunnel and L-sealer manufacturer in Chinchoti, Vasai East, near Mumbai. Established in 2025; the team brings packaging-industry experience dating to 2001. Other catalog machines are offered for supply.',
               address: [
                 {
                   '@type': 'PostalAddress',

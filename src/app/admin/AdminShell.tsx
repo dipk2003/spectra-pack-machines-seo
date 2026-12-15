@@ -9,6 +9,7 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  Bell,
   CalendarDays,
   Download,
   FileText,
@@ -26,6 +27,7 @@ import { COMPANY_INFO } from '@/lib/data';
 import { isCrmOwnerRole } from '@/lib/crm-types';
 import styles from './layout.module.css';
 import { WorkTrackingProvider, WorkTrackingStatus } from '@/components/admin/WorkTracking';
+import FollowUpAlerts from '@/components/admin/FollowUpAlerts';
 
 type AdminShellProps = {
   children: React.ReactNode;
@@ -121,6 +123,9 @@ function AdminShellInner({
     ? [
         { href: '/admin', icon: <LayoutDashboard size={20} />, label: 'Dashboard' },
         { href: '/admin/leads', icon: <Users size={20} />, label: 'Sales CRM' },
+        { href: '/admin/follow-ups', icon: <Bell size={20} />, label: 'Follow-up queue' },
+        { href: '/admin/machine-drawings', icon: <FileText size={20} />, label: 'Machine PDF drawings' },
+        { href: '/admin/operations', icon: <Activity size={20} />, label: 'Team action centre' },
         { href: '/admin/integrations', icon: <Activity size={20} />, label: 'Ads & Conversations' },
         { href: '/admin/meetings', icon: <CalendarDays size={20} />, label: 'Meetings' },
         { href: '/admin/categories', icon: <LayoutGrid size={20} />, label: 'Categories' },
@@ -131,10 +136,11 @@ function AdminShellInner({
           ? [{ href: '/admin/developer', icon: <Activity size={20} />, label: 'Developer (PIN)' }]
           : []),
       ]
-    : [{ href: '/admin/leads', icon: <Users size={20} />, label: 'My Sales CRM' }];
+    : [{ href: '/admin/leads', icon: <Users size={20} />, label: 'My Sales CRM' }, { href: '/admin/follow-ups', icon: <Bell size={20} />, label: 'My follow-ups' }];
 
   const mobileItems = [
     { href: '/admin/mobile', label: 'Leads', icon: Users },
+    { href: '/admin/follow-ups', label: 'Follow-ups', icon: Bell },
     ...(ownerAccess ? [{ href: '/admin/integrations', label: 'Ads', icon: Activity }, { href: '/admin/meetings', label: 'Meetings', icon: CalendarDays }] : []),
     ...(canAccessDeveloper ? [{ href: '/admin/developer', label: 'Developer', icon: ShieldCheck }] : []),
   ];
@@ -165,7 +171,7 @@ function AdminShellInner({
 
         <nav className={styles.sidebarNav} aria-label="Admin workspace">
           <span className={styles.navGroupLabel}>Sales workspace</span>
-          {navItems.slice(0, ownerAccess ? 4 : 1).map((item) => (
+          {navItems.slice(0, ownerAccess ? 4 : 2).map((item) => (
             <Link key={item.href} href={item.href}
               className={`${styles.navItem} ${isNavItemActive(item.href) ? styles.navItemActive : ''}`}
               onClick={() => setSidebarOpen(false)}>{item.icon}<span>{item.label}</span></Link>
@@ -239,6 +245,7 @@ export default function AdminShell({
 }: AdminShellProps) {
   return (
     <SessionProvider session={session} refetchOnWindowFocus={false}>
+      <FollowUpAlerts />
       <WorkTrackingProvider><AdminShellInner canAccessDeveloper={canAccessDeveloper}>
         {children}
       </AdminShellInner></WorkTrackingProvider>

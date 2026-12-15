@@ -2,7 +2,7 @@ import type { ProductData } from './data';
 import { buildMetaDescription } from './seo';
 import { machineDetailsModifiedAt } from './machine-purchase-details';
 
-export const MACHINE_PRODUCT_SEO_UPDATED_AT = '2026-12-12';
+export const MACHINE_PRODUCT_SEO_UPDATED_AT = '2026-12-15';
 
 // Selection topics describe what to review, without adding unverified ratings.
 const SELECTION_SUMMARIES: Readonly<Record<string, string>> = {

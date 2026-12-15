@@ -62,7 +62,7 @@ export async function resolvePushEvent(key:string,eventId:string) {
   if(!job || Date.parse(job.created_at)<Date.parse(binding.device.registered_at))return null;
   const {data:lead}=await db.from('leads').select('assigned_to,status,next_follow_up_at').eq('id',job.lead_id).maybeSingle();
   if(!lead||!canReceiveLeadPush(binding.user,job,lead)||!validFollowUpPush(job,lead))return null;
-  return {id:job.id,leadId:job.lead_id,title:job.kind==='follow_up'?'Your follow-up is due':job.kind==='assigned'?'A lead was assigned to you':'New Spectra CRM lead',body:job.kind==='follow_up'?`Scheduled for ${new Date(job.follow_up_at!).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})} IST. Open CRM to contact this lead.`:'Open CRM to view the requirement and follow up.'};
+  return {id:job.id,kind:job.kind,leadId:job.lead_id,title:job.kind==='follow_up'?'Your follow-up is due':job.kind==='assigned'?'A lead was assigned to you':'New Spectra CRM lead',body:job.kind==='follow_up'?`Scheduled for ${new Date(job.follow_up_at!).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})} IST. Open CRM to contact this lead.`:'Open CRM to view the requirement and follow up.'};
 }
 
 let accessToken:{value:string;expires:number}|null=null;

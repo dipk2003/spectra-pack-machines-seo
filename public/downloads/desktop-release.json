@@ -1,5 +1,6 @@
 {
-  "versionName": "1.1.0",
-  "url": "https://github.com/spectrapackmachines-cloud/Spectrapack-Machines/releases/download/crm-1.4.0/Spectra-CRM-Desktop-1.1.0-x64-Setup.exe",
-  "notes": "Follow-up reminder catch-up, quotations sent workspace, employee progress and desktop update checks. Requires the matching CRM server release."
+  "versionName": "1.2.1",
+  "url": "https://github.com/spectrapackmachines-cloud/Spectrapack-Machines/releases/download/crm-1.5.1/Spectra-CRM-Desktop-1.2.1-x64-Setup.exe",
+  "sha256": "a61a647b3e4d16c81a9155bfdd911d426acfd106e63d62310f5ff2b57139a563",
+  "notes": "Follow-up alarm popup and sound; one repeat after 15 minutes, snooze, dismissal and fresh assignment checks. Keep CRM signed in, online and running in the tray."
 }

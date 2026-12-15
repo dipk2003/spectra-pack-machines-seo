@@ -1,7 +1,7 @@
-{
-  "url": "https://spectrapackmachines.com/downloads/Spectra-CRM-1.4.0.apk",
-  "notes": "Scheduled follow-up alerts, quotations sent workspace, last conversations and employee work summary.",
-  "sha256": "ae8c560a3944b52dd739b9aefdd639bcb337d7ae27db3038edf8a78066d6ae3f",
-  "versionName": "1.4.0",
-  "versionCode": 5
+﻿{
+    "notes":  "Follow-up alarms with sound, vibration and snooze; admin/developer action centre; automatic update alerts.",
+    "url":  "https://spectrapackmachines.com/downloads/Spectra-CRM-1.5.1.apk",
+    "versionCode":  7,
+    "versionName":  "1.5.1",
+    "sha256":  "04011c696895d22ba09f19224f31885cb1f4b62c11bdd89618a08222a086be7e"
 }

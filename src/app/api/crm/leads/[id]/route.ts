@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminRequestContext } from '@/lib/admin-auth';
-import { updateCrmLead } from '@/lib/crm';
+import { getCrmLead, updateCrmLead } from '@/lib/crm';
 import {
   crmErrorResponse,
   crmHeaders,
@@ -16,6 +16,14 @@ import { getDeveloperAccess } from '@/lib/developer-access';
 import { getDeveloperPinState, isDeveloperPinUnlocked } from '@/lib/developer-pin';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { isCrmUuid } from '@/lib/crm-policy';
+
+export const dynamic = 'force-dynamic';
+export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+  const viewer = await getAdminRequestContext(req);
+  if (!viewer) return crmUnauthorizedResponse();
+  try { return NextResponse.json({ lead: await getCrmLead(viewer, params.id) }, { headers: crmHeaders() }); }
+  catch(error) { return crmErrorResponse(error); }
+}
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
   const headers = crmHeaders();

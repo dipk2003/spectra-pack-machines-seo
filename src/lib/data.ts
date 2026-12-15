@@ -39,7 +39,7 @@ export const COMPANY_INFO = {
   catalogPath: '/catalog/spectra-pack-machines-catalog.pdf',
   companyDescription: [
     'Spectra Pack Machines is an industrial packaging machinery business established in 2025, based in Vasai in the Mumbai region of Maharashtra. Our team brings packaging-industry experience dating to 2001. The business establishment date and the team\'s prior experience are separate.',
-    'Our team applies its industry experience to shrink wrapping, sealing, vacuum packaging, liquid filling, conveyors and pallet stretch wrapping. We review each application around the product, pack format, required output and production layout, with supply and support across India.',
+    'Our manufacturing focus is automatic and semi-automatic web sealers with shrink tunnels and L-sealers for bottle bundles and boxes. Other machines in the catalog are offered for supply. We review each application around the product, pack format, required output and production layout, with supply and support across India.',
     'From automatic and semi-automatic systems to fully customized packaging solutions, Spectra Pack Machines continues to invest in research and development to stay aligned with current production requirements and evolving technology.',
     'Guided by Mr. Mata Prasad Pandey, Director, and Mr. Shubham J. Mishra, CEO, the business has steadily expanded its capabilities and market reach while keeping reliability, long-term value, and customer support at the center of every machine build.',
     'As the company continues to grow across domestic and international markets, it remains focused on helping manufacturers improve packaging processes while setting higher standards in performance, sustainability, and service.',
@@ -75,9 +75,9 @@ export const SERVICES = [
   {
     title: 'Machine Manufacturing',
     slug: 'manufacturing',
-    description: 'Packaging machines built in India for bottle, box, pouch, vacuum, and conveyor applications.',
+    description: 'Web sealers with shrink tunnels and L-sealers manufactured for bottle bundles, boxes and other suitable shrink-pack applications.',
     content:
-      'We manufacture shrink wrapping machines, sealing machines, vacuum packaging machines, conveyor systems, and end-of-line packaging equipment from our Vasai East, Palghar setup. Every machine is matched to the intended product flow and packaging format.',
+      'We manufacture automatic and semi-automatic web sealers with shrink tunnels and L-sealers at our Chinchoti, Vasai East factory. Other catalog equipment is offered for supply, with its manufacturer and support scope confirmed in the written quotation. Every application is reviewed against the intended product flow and packaging format.',
     icon: 'factory',
   },
   {

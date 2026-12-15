@@ -252,12 +252,12 @@ export default function HomePageClient({
           <AnimatedSection>
             <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
               <span className="section-label">Our Products</span>
-              <h1 className="section-title">Packaging Machine Manufacturer in India</h1>
+              <h1 className="section-title">Web Sealer &amp; L-Sealer Manufacturer in India</h1>
               <p className="section-subtitle" style={{ margin: '0 auto' }}>
-                Spectra Pack Machines manufactures packaging equipment in Vasai, Maharashtra.
-                Compare shrink wrapping machines, band sealers, vacuum packing machines, liquid filling
-                systems, conveyors and pallet stretch wrappers. Share your product, pack size and required
-                output for a configuration-specific quotation and delivery discussion.
+                Spectra Pack Machines manufactures automatic and semi-automatic web sealers with shrink
+                tunnels and L-sealers at our Chinchoti factory in Vasai East, Maharashtra.
+                Share your bottle bundle or box dimensions, output and planned order date for a quotation.
+                Other catalog machines are available as supply enquiries.
               </p>
               <div
                 style={{

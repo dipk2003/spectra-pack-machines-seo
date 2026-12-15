@@ -9,6 +9,7 @@ import {
   Play,
 } from 'lucide-react';
 import type { HeroCarouselSlide } from '@/lib/home-hero';
+import { isManufacturedMachine } from '@/lib/manufacturing-scope';
 import { shouldBypassNextImageOptimization } from '@/lib/image-utils';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -520,6 +521,8 @@ const isExternalHref = (href: string) =>
   href.startsWith('http://') || href.startsWith('https://');
 
 const getPreferredInitialIndex = (slides: HeroCarouselSlide[]) => {
+  const ownMachine = slides.findIndex(slide=>slide.image.trim()&&isManufacturedMachine(slide.id+'-'+slide.detailHref.split('/').pop()));
+  if(ownMachine>=0)return ownMachine;
   const firstSlideWithImage = slides.findIndex((slide) => slide.image.trim());
   return firstSlideWithImage >= 0 ? firstSlideWithImage : 0;
 };
@@ -816,7 +819,7 @@ export default function CategoryHeroCarousel({
                     <div className={styles.assuranceRow}>
                       <span>
                         <BadgeCheck aria-hidden="true" size={17} />
-                        Made by Spectra Pack
+                        {isManufacturedMachine(slide.id+'-'+slide.detailHref.split('/').pop())?'Made by Spectra Pack':'Machine supply enquiry'}
                       </span>
                       <span>Configured for your production line</span>
                     </div>

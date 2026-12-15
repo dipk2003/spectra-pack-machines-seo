@@ -10,9 +10,9 @@ import SolutionLinks from '@/components/solutions/SolutionLinks';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = completePageMetadata({
-  title: { absolute: 'Packaging Machine Manufacturer in India | Spectra Pack Machines' },
+  title: { absolute: 'Web Sealer & L-Sealer Manufacturer | Spectra Pack Machines' },
   description:
-    'Spectra Pack Machines manufactures shrink wrapping, sealing, vacuum packaging, filling and conveyor systems in Mumbai, with supply and support across India.',
+    'Web sealers with shrink tunnels and L-sealers manufactured in Vasai near Mumbai. Automatic and semi-automatic wrapping for bottle bundles and boxes. Request a quote.',
   keywords: [
     'packaging machine manufacturer in India',
     'packing machine',
@@ -21,7 +21,7 @@ export const metadata: Metadata = completePageMetadata({
     'shrink wrapping machine',
     'sealing machine manufacturer',
     'vacuum packaging machine',
-    'conveyor system manufacturer',
+    'web sealer with shrink tunnel manufacturer',
     'pallet stretch wrapping machine',
   ],
   alternates: { canonical: '/' },

@@ -485,6 +485,12 @@ const normalizeFollowUp = (value: unknown) => {
   return parsed.toISOString();
 };
 
+export async function getCrmLead(viewer: CrmViewer, leadId: string) {
+  const row = await getScopedLeadRow(viewer, leadId);
+  const team = await listCrmTeam(viewer);
+  return mapLeadRow(row, new Map(team.map(member => [member.userId, member])));
+}
+
 export async function getCrmLeadShare(viewer: CrmViewer, leadId: string) {
   if (!canShareCrmLead(viewer)) throw new CrmAccessError('Only admins and the developer owner can share lead details.');
   const row = await getScopedLeadRow(viewer, leadId);
