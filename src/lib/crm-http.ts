@@ -3,7 +3,7 @@ import 'server-only';
 import { NextRequest, NextResponse } from 'next/server';
 import { CrmAccessError, CrmSchemaError, CrmValidationError } from './crm';
 import { isTrustedCrmRequest } from './crm-policy';
-import { getNextAuthUrl } from './runtime-config';
+import { getSiteOrigin } from './runtime-config';
 
 export const CRM_PRIVATE_HEADERS = {
   'Cache-Control': 'private, no-store, max-age=0, must-revalidate',
@@ -23,7 +23,9 @@ export const isTrustedCrmMutation = (req: NextRequest) =>
   isTrustedCrmRequest(
     req.headers,
     req.nextUrl.origin,
-    process.env.NODE_ENV === 'production' ? getNextAuthUrl() : undefined,
+    // CRM mutations belong to the website, even when authentication still uses
+    // a temporary hosting URL during a domain migration.
+    process.env.NODE_ENV === 'production' ? getSiteOrigin() : undefined,
   );
 
 export const readCrmInput = async (req: NextRequest, maxBytes = 24_000): Promise<Record<string, unknown>> => {
