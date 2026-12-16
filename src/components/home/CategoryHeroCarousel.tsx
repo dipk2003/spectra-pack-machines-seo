@@ -790,7 +790,7 @@ export default function CategoryHeroCarousel({
                     ) : null}
 
                     <div className={styles.visualSerial} aria-hidden="true">
-                      <span>SPM engineered line</span>
+                      <span>Spectra Pack machine solutions</span>
                       <strong>{String(index + 1).padStart(2, '0')}</strong>
                     </div>
 

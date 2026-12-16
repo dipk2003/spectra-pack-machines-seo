@@ -150,7 +150,7 @@ const FEATURED_LINE_SLIDES: HeroCarouselSlide[] = [
       'A production-ready bottling setup engineered for accurate dosing, repeatable container handling and clean end-of-line output. Every line is configured around your liquid, bottle format and target speed.',
     image: '/images/hero/automatic-liquid-filling-line-cutout.png',
     imageAlt:
-      'Automatic liquid filling, capping and labelling line manufactured by Spectra Pack Machines',
+      'Automatic liquid filling, capping and labelling line offered for supply by Spectra Pack Machines',
     machineCount: 1,
     detailHref: '/services/custom-design',
     detailLabel: 'Plan Your Line',

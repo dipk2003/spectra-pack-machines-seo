@@ -76,7 +76,7 @@ export default function GuideInquiryForm({ guideSlug, guideTitle, productSlug = 
           <div className={styles.intro}>
             <span className="section-label">Discuss your application</span>
             <h2 id={`${id}-title`}>Request a machine quote</h2>
-            <p>Spectra Pack Machines manufactures packaging machinery in India. Share what you pack, your pack size, required output and delivery country. The team will review the application and confirm a suitable machine configuration and quotation scope.</p>
+            <p>Spectra Pack Machines manufactures web sealers with shrink tunnels and L-sealers in Chinchoti, Vasai. Other catalogue machines are offered for supply. Share what you pack, your pack size, required output and delivery country. The team will review the application and confirm a suitable machine configuration and quotation scope.</p>
             <p className={styles.context}>About: {guideTitle}</p>
             <Link href="/schedule-meeting" className="btn btn-outline">Prefer a scheduled discussion?</Link>
           </div>
