@@ -124,8 +124,9 @@ export default async function CityPackagingMachinesPage({ params }: Props) {
             <h1>Packaging Machine <span>Manufacturer & Supplier in {city.name}</span></h1>
             <p className={styles.heroDescription}>
               Explore Spectra Pack shrink wrapping, sealing, vacuum packaging, conveyor, and pallet stretch
-              wrapping machines for production teams in {city.name}. Machines are manufactured at our Vasai facility
-              and supplied with application guidance and support across India.
+              wrapping machines for production teams in {city.name}. We manufacture web sealers with shrink tunnels
+              and L-sealers at Chinchoti, Vasai East. Other catalogue families are offered for supply, with configuration
+              and support confirmed for the application.
             </p>
             <div className={styles.heroActions}>
               <Link href={cityQuoteHref} className="btn btn-accent btn-lg">Get Price & Recommendation <ArrowRight size={17} /></Link>
@@ -162,7 +163,8 @@ export default async function CityPackagingMachinesPage({ params }: Props) {
             <AnimatedSection direction="right">
               <aside className={styles.contactCard}>
                 <h3>Talk to Spectra Pack Machines</h3>
-                <div className={styles.contactLine}><MapPin size={17} /><span><strong>Head Office</strong><br />{COMPANY_INFO.headOffice}</span></div>
+                <div className={styles.contactLine}><MapPin size={17} /><span><strong>Factory and machine visits</strong><br />{COMPANY_INFO.factory}</span></div>
+                <p><a href={COMPANY_INFO.factoryMapUrl} target="_blank" rel="noopener noreferrer">Exact factory Google Maps directions</a> · <Link href="/factory">Prepare a factory visit</Link></p>
                 <div className={styles.contactLine}><Phone size={17} /><span>{COMPANY_INFO.phone.join(' · ')}</span></div>
                 <div className={styles.contactLine}><Headphones size={17} /><span>Machine selection, quotation, installation guidance, and after-sales coordination.</span></div>
                 <Link href="/schedule-meeting" className="btn btn-primary" style={{ width: '100%', marginTop: '1rem' }}>Schedule a Technical Call</Link>

@@ -114,9 +114,11 @@ export default async function StatePackagingMachinesPage({ params }: Props) {
             <h1>Packaging Machine <span>Manufacturer & Supplier in {market.name}</span></h1>
             <p className={styles.heroDescription}>
               Compare shrink wrapping, sealing, vacuum packaging, conveyor and pallet wrapping solutions for
-              production requirements across {market.name}. Spectra Pack manufactures in Vasai, Maharashtra,
-              and coordinates machine selection, testing, dispatch and support nationwide.
+              production requirements across {market.name}. Spectra Pack manufactures web sealers with shrink tunnels
+              and L-sealers in Chinchoti, Vasai East. Other catalogue machines are offered for supply; confirm
+              configuration, trials, dispatch and support for your project.
             </p>
+            <p><Link href="/factory">Chinchoti factory and sample-trial guide</Link> · <a href={COMPANY_INFO.factoryMapUrl} target="_blank" rel="noopener noreferrer">Exact factory directions</a></p>
             <div className={styles.heroActions}>
               <Link href={quoteHref} className="btn btn-accent btn-lg">Get Price & Recommendation <ArrowRight size={17} /></Link>
               <a href={`tel:${phone}`} className="btn btn-white btn-lg"><Phone size={17} /> {COMPANY_INFO.phone[0]}</a>

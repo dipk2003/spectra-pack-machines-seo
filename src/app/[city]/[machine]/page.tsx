@@ -14,6 +14,7 @@ import styles from './page.module.css';
 import { buildAbsoluteSeoTitle, buildMetaDescription } from '@/lib/seo';
 import { machineBuyingGuide } from '@/lib/machine-buying-guide';
 import SolutionLinks from '@/components/solutions/SolutionLinks';
+import { isManufacturedMachine } from '@/lib/manufacturing-scope';
 
 interface Props {
   params: { city: string; machine: string };
@@ -154,9 +155,10 @@ export default async function SEOLandingPage({ params }: Props) {
               <span className="text-gradient">{product.title}</span> for Businesses in {city}
             </h1>
             <p className={styles.heroDesc}>
-              Looking for a reliable {product.title} in {city}? Spectra Pack Machines manufactures
-              {` ${product.category.toLowerCase()}`} at its Vasai facility and supports customers with machine selection,
-              pan-India dispatch coordination, installation guidance, and after-sales assistance.
+              Looking for {product.title} in {city}? {isManufacturedMachine(product.slug)
+                ? 'This machine family is manufactured at our Chinchoti, Vasai East factory.'
+                : 'This machine is offered for supply from our Vasai base; confirm its original manufacturer and the demonstration arrangement.'}
+              {' '}Our team reviews machine selection, dispatch, installation guidance and after-sales scope for your application.
             </p>
             <div className={styles.heroActions}>
               <Link href={quoteHref} className="btn btn-accent btn-lg">
@@ -260,8 +262,12 @@ export default async function SEOLandingPage({ params }: Props) {
               <span className="section-label">Supply & Support</span>
               <h2>Planning Dispatch to {city}, {cityMarket.region}</h2>
               <p>
-                Machines are manufactured and tested at our Vasai facility. Before dispatch, our team coordinates the selected model, application inputs, site-readiness information, and delivery destination.
+                {isManufacturedMachine(product.slug)
+                  ? 'Manufacturing for this family is based at Chinchoti, Vasai East. Agree the sample trial, configuration and availability before a visit.'
+                  : 'For this supplied machine, confirm the original manufacturer, trial location and support responsibilities in the quotation.'}
+                {' '}Before dispatch, agree the selected model, application inputs, site-readiness information and delivery destination.
               </p>
+              <p><Link href="/factory">Factory visit and sample-trial guide</Link> · <a href={COMPANY_INFO.factoryMapUrl} target="_blank" rel="noopener noreferrer">Exact Chinchoti factory directions</a></p>
               <p>
                 For the {city} market, enquiry coverage can include {cityMarket.industrialAreas.join(', ')} and nearby production areas. Final freight and service planning depends on the exact postal code and site conditions.
               </p>
