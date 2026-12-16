@@ -5,7 +5,7 @@ import { listPublicBlogs } from '@/lib/public-blogs';
 import { parseBlogTemplateContent } from '@/lib/blog-template';
 import { COMPANY_INFO, SEO_CITIES, SEO_CITY_MARKETS, groupProductsByCategory } from '@/lib/data';
 import { INDIA_STATE_MARKETS } from '@/lib/india-markets';
-import { MODEL_GUIDE_PROFILES, MODEL_GUIDE_TOPICS, modelGuideHref } from '@/lib/model-guides';
+import { MODEL_GUIDE_PROFILES, MODEL_GUIDE_TOPICS, MODEL_GUIDES_UPDATED_AT, modelGuideHref } from '@/lib/model-guides';
 import { PACKAGING_SOLUTIONS, PACKAGING_SOLUTIONS_UPDATED_AT } from '@/lib/packaging-solutions';
 import { MACHINE_DETAILS_UPDATED_AT } from '@/lib/machine-purchase-details';
 import { machineProductModifiedAt } from '@/lib/machine-product-seo';
@@ -111,6 +111,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...productPages,
     ...products.filter(product => MODEL_GUIDE_PROFILES[product.slug]).flatMap(product => MODEL_GUIDE_TOPICS.map(topic => ({
       url: baseUrl + modelGuideHref(product.slug, topic),
+      lastModified: new Date(MODEL_GUIDES_UPDATED_AT),
       changeFrequency: 'monthly' as const,
       priority: 0.75,
     }))),

@@ -4,7 +4,9 @@ import { notFound } from 'next/navigation';
 import { getProductBySlug, listProducts } from '@/lib/cms';
 import { COMPANY_INFO } from '@/lib/data';
 import { completePageMetadata } from '@/lib/seo';
-import { MODEL_GUIDE_PROFILES, isModelGuideTopic, modelGuideHref, modelGuideMetadata } from '@/lib/model-guides';
+import { MODEL_GUIDE_PROFILES, MODEL_GUIDES_UPDATED_AT, isModelGuideTopic, modelGuideHref, modelGuideMetadata } from '@/lib/model-guides';
+import { machinePriceGuidance, machinePriceSummary, formatMachinePrice } from '@/lib/machine-price-guidance';
+import { isManufacturedMachine } from '@/lib/manufacturing-scope';
 import styles from './page.module.css';
 
 type Props = { params: { slug: string; guide: string } };
@@ -36,6 +38,7 @@ export default async function ModelGuidePage({ params }: Props) {
   ]);
   if (!product) notFound();
   const buying = params.guide === 'buying-guide';
+  const pricing = machinePriceGuidance(product.slug);
   const metadata = modelGuideMetadata(product, params.guide);
   const path = modelGuideHref(product.slug, params.guide);
   const url = COMPANY_INFO.website + path;
@@ -44,8 +47,9 @@ export default async function ModelGuidePage({ params }: Props) {
   const schema = [
     { '@context': 'https://schema.org', '@type': 'WebPage', '@id': url + '#webpage', url,
       name: metadata.title, description: metadata.description,
-      about: { '@type': 'Thing', '@id': `${COMPANY_INFO.website}/products/${product.slug}#machine`, name: product.title },
-      publisher: { '@type': 'Organization', name: COMPANY_INFO.name, url: COMPANY_INFO.website },
+      dateModified: MODEL_GUIDES_UPDATED_AT,
+      about: { '@type': 'Product', '@id': `${COMPANY_INFO.website}/products/${product.slug}#product`, name: product.title },
+      publisher: { '@id': `${COMPANY_INFO.website}/#organization` },
     },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Machines', item: COMPANY_INFO.website + '/machines' },
@@ -61,6 +65,7 @@ export default async function ModelGuidePage({ params }: Props) {
       <p className="section-label">{product.modelNo ? `Model ${product.modelNo}` : product.category}</p>
       <h1>{modelGuideMetadata(product, params.guide).title}</h1>
       <p className={styles.intro}>{buying ? profile.focus : `Use this checklist when evaluating ${product.title}${product.modelNo ? ` (${product.modelNo})` : ''}. Agree the materials, operating configuration and acceptance criteria before the demonstration so results can be compared with your production requirement.`}</p>
+      <p>Guide updated <time dateTime={MODEL_GUIDES_UPDATED_AT}>16 December 2026</time>.</p>
       <nav aria-label="Model resources" className={styles.links}>
         <Link href={`/products/${product.slug}`}>Machine specifications</Link>
         <Link href={modelGuideHref(product.slug, buying ? 'trial-checklist' : 'buying-guide')}>{buying ? 'Sample trial checklist' : 'Buying and price guide'}</Link>
@@ -70,6 +75,15 @@ export default async function ModelGuidePage({ params }: Props) {
 
     {buying ? <>
       <section className="section section-alt"><div className="container">
+        <h2>{product.title}: indicative price and quotation scope</h2>
+        {pricing ? <>
+          <h3>{pricing.scope === 'components' ? 'Component guide prices, not a complete-system price' : pricing.scope === 'per-metre' ? 'Indicative rate per metre' : 'Indicative machine price'}</h3>
+          {pricing.scope === 'components'
+            ? <ul>{pricing.items.map(item => <li key={item.label}>{item.label}: <strong>{formatMachinePrice(item.amount)} per {item.unit}</strong></li>)}</ul>
+            : <p><strong>{machinePriceSummary(pricing)}</strong></p>}
+          <p>{pricing.note}</p>
+          <p>Confirm GST, freight, unloading, installation, training, selected options and quotation validity in the written offer. The guide is not a fixed delivered or installed price.</p>
+        </> : <p>No complete-machine price is published for this model. Request an itemised quotation for the configuration, included equipment and delivery destination.</p>}
         <h2>Questions to answer before requesting a price</h2>
         <ol className={styles.steps}>{profile.questions.map(question => <li key={question}>{question}</li>)}</ol>
         <p>Send photographs or drawings alongside the answers. State which formats are required at launch and which are future possibilities; otherwise a quotation may include tooling you do not need, or omit a format that matters.</p>
@@ -80,7 +94,7 @@ export default async function ModelGuidePage({ params }: Props) {
           <tr><th>Installed cost</th><td>Machine price, taxes, freight, unloading, installation, training and optional interfaces as separate items.</td></tr>
           <tr><th>Handover and support</th><td>Documentation, spare and wear parts, warranty terms and the process for remote or site support.</td></tr>
         </tbody></table></div>
-        <p>There is no fixed price published in this guide. The final amount and delivery schedule need a quotation for your selected configuration. A catalogue option, approximate range or maximum rating should not be treated as the confirmed specification of your order.</p>
+        <p>The final amount and delivery schedule need a quotation for your selected configuration. A component guide price, approximate range or maximum rating should not be treated as the confirmed specification of your complete order.</p>
       </div></section>
       {alternatives.length > 0 && <section className="section"><div className="container">
         <h2>Compare related machine configurations</h2>
@@ -116,7 +130,8 @@ export default async function ModelGuidePage({ params }: Props) {
 
     <section className="section"><div className="container">
       <h2>Buying {product.title} anywhere in India</h2>
-      <p>Share your state, district, town and delivery PIN, together with unloading access and available utilities. Manufacturing and dispatch are coordinated from Vasai, Maharashtra. Freight, installation arrangements and service availability are confirmed for your order.</p>
+      <p>Share your state, district, town and delivery PIN, together with unloading access and available utilities. {isManufacturedMachine(product.slug) ? 'This machine family is manufactured at our Chinchoti, Vasai East factory.' : 'This machine is offered for supply; confirm its original manufacturer, trial location and support responsibilities.'} Freight, installation arrangements and service availability are confirmed for your order.</p>
+      <p>For a machine discussion or sample trial, confirm the appointment and machine availability before travelling. <Link href="/factory">Read the Chinchoti factory visit guide</Link> · <a href={COMPANY_INFO.factoryMapUrl} target="_blank" rel="noopener noreferrer">Exact factory Google Maps directions</a>.</p>
       <div className={styles.links}><Link className="btn btn-primary" href={quoteHref}>{buying ? 'Request an itemised quotation' : 'Discuss a sample trial'}</Link><Link href="/locations">Select your state, district and town</Link></div>
       <p><Link href={`/products/${product.slug}`}>Return to {product.title} specifications and enquiry</Link></p>
     </div></section>

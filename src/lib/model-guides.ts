@@ -1,12 +1,25 @@
 import type { ProductData } from './data';
 
 export const MODEL_GUIDE_TOPICS = ['buying-guide', 'trial-checklist'] as const;
+export const MODEL_GUIDES_UPDATED_AT = '2026-12-16';
 export type ModelGuideTopic = typeof MODEL_GUIDE_TOPICS[number];
 type Profile = { family: string; focus: string; questions: string[]; trial: string[] };
 
 // Reviewed model-specific purchasing questions, not promised capabilities.
 // New catalogue models need a profile before supporting pages are indexed.
 export const MODEL_GUIDE_PROFILES: Record<string, Profile> = {
+  'semi-automatic-web-sealer-with-shrink-tunnel-bottles': {
+    family: 'shrink',
+    focus: 'Include bottle grouping and operator loading when comparing a semi automatic bottle web sealer with an automatic line. Bottle count, bundle stability and the work needed at the sealing station determine whether the arrangement fits your shift output.',
+    questions: ['Which filled bottle sizes and bundle patterns must the machine handle?', 'Who groups, loads and clears the bottles, and how many operators are planned?', 'Which film specification, tunnel clearance and accepted bundles per shift are required?'],
+    trial: ['Run actual filled bottles in the smallest and largest agreed bundle patterns.', 'Time grouping, loading, sealing and discharge together using the planned operator count.', 'Inspect the seal, bottle movement and shrink finish after cooling; repeat after a normal stop and film change.'],
+  },
+  'web-sealer-machine': {
+    family: 'shrink',
+    focus: 'Define whether the quotation covers a web-sealing station or a complete sealer-and-tunnel arrangement. The sealer forms the film sleeve; matching the tunnel, transfers and feeding scope is a separate part of specifying accepted finished packs.',
+    questions: ['Are you wrapping bottle bundles, cartons or another stable grouped pack?', 'Does the quoted scope include the shrink tunnel, transfers and product feeding?', 'What pack dimensions, film width, bundle weight and operator work must the sealing station accommodate?'],
+    trial: ['Present the actual pack with the intended film and observe sleeve formation before heating.', 'Inspect seal continuity and pack support through the transfer to the agreed tunnel.', 'Count accepted finished packs after shrinking and cooling, including loading time and normal stops.'],
+  },
   'automatic-carton-taping-with-box-strapping': {
     family: 'carton',
     focus: 'Specify taping and strapping as one end-of-line process. Carton flap condition, packed weight and size changes affect both stations; a strong strap does not correct a poorly closed carton.',
