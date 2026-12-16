@@ -3,6 +3,7 @@ const supabaseUrl =
 
 const siteAssetHostname = 'brtzazvawofpdyzahhda.supabase.co';
 const remotePatterns = [
+  { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' },
   {
     protocol: 'https',
     hostname: siteAssetHostname,

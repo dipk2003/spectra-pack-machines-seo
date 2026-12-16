@@ -19,6 +19,8 @@ import { machinePriceGuidance, machinePriceOffers, formatMachinePrice, machinePr
 import styles from './page.module.css';
 import { isManufacturedMachine } from '@/lib/manufacturing-scope';
 import { machineSearchFaqs } from '@/lib/machine-search-faqs';
+import { videosForProduct } from '@/lib/product-videos';
+import ProductVideoLinks from '@/components/products/ProductVideoLinks';
 
 interface Props {
   params: { slug: string };
@@ -73,6 +75,7 @@ export default async function ProductPage({ params }: Props) {
   const description = machineProductDescription(product);
   const modifiedAt = machineProductModifiedAt(product.slug, product.updatedAt || product.createdAt);
   const pricing = machinePriceGuidance(product.slug);
+  const videos = videosForProduct(product.slug);
   const machineGuides = blogsForProduct(publicBlogs, product, products).slice(0, 4);
   const categorySlug = product.categorySlug || categoryToSlug(product.category);
   const productUrl = `${COMPANY_INFO.website}/products/${product.slug}`;
@@ -90,7 +93,7 @@ export default async function ProductPage({ params }: Props) {
       mainEntity: { '@id': `${productUrl}#product` },
       breadcrumb: { '@id': `${productUrl}#breadcrumb` },
       publisher: { '@id': `${COMPANY_INFO.website}/#organization` },
-      relatedLink: resources.map(resource => resource.url),
+      relatedLink: [...resources.map(resource => resource.url), ...videos.map(video => video.url)],
     },
     {
       '@context': 'https://schema.org',
@@ -140,7 +143,8 @@ export default async function ProductPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
-      <ProductPageClient product={productWithAnswers} allProducts={products} pricing={pricing} />
+      <ProductPageClient product={productWithAnswers} allProducts={products} pricing={pricing} hasVideos={videos.length > 0} />
+      <ProductVideoLinks videos={videos} />
       <section className="section section-alt"><div className="container"><h2>{isManufacturedMachine(product.slug) ? 'Manufactured at our Chinchoti factory' : 'Machine supply and application review'}</h2><p>{isManufacturedMachine(product.slug) ? 'Our manufacturing focus is web sealers with shrink tunnels and L-sealers. Share the pack dimensions, required output and line layout for a model-specific quotation.' : 'This catalog machine is offered for supply and application review. Confirm the original manufacturer, model, service scope and warranty in the written quotation.'}</p><p><a href={COMPANY_INFO.factoryMapUrl} target="_blank" rel="noopener noreferrer">Factory directions — Chinchoti, Vasai East</a> · <Link href="/factory">Plan a factory visit and sample trial</Link> · <Link href="/contact">Request a machine quotation</Link></p></div></section>
       <SolutionLinks productSlug={product.slug} />
       <section id="machine-buying-guide" className="section section-alt" aria-labelledby="machine-buying-heading"><div className="container">

@@ -30,10 +30,12 @@ export default function ProductPageClient({
   product,
   allProducts,
   pricing,
+  hasVideos = false,
 }: {
   product: ProductData;
   allProducts: ProductData[];
   pricing?: MachinePriceGuidance;
+  hasVideos?: boolean;
 }) {
   const [qualification, setQualification] = useState(createQuoteQualification);
   const categoryHref = `/products/category/${product.categorySlug || categoryToSlug(product.category)}`;
@@ -157,6 +159,7 @@ export default function ProductPageClient({
                   <a href="#technical-specifications">Technical specifications</a>
                   <a href="#machine-requirements">Installation requirements</a>
                   <a href="#machine-buying-guide">Price guide</a>
+                  {hasVideos && <a href="#machine-videos">Watch machine videos</a>}
                   <a href="#product-enquiry">Request quotation</a>
                 </nav>
                 <div className={styles.heroActions}>
