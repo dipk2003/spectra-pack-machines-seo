@@ -4,6 +4,22 @@ import { machineDetailsModifiedAt } from './machine-purchase-details';
 
 export const MACHINE_PRODUCT_SEO_UPDATED_AT = '2026-12-16';
 
+// Local buyer intents from the owner's keyword report; scope remains truthful.
+const LOCAL_BUYER_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  'shrink-tunnel-machine': 'SPST-101 shrink tunnel machine in Vasai near Mumbai. Compare heat-shrink clearance, film, conveyor options and indicative prices. Request a quote.',
+  'portable-shrink-tunnel': 'Portable shrink tunnel machine supply from Vasai near Mumbai. Review pack clearance, film, power supply and the indicative price before requesting a quote.',
+  'automatic-web-sealer-with-shrink-tunnel-bottles': 'Automatic bottle web sealer with shrink tunnel, manufactured in Chinchoti, Vasai near Mumbai. Review bundle patterns, film and line integration. Get a quote.',
+  'automatic-web-sealer-with-shrink-tunnel-box': 'Automatic web sealer with shrink tunnel for boxes, manufactured in Chinchoti, Vasai. Review carton sizes, film and output. Request a configuration quote.',
+  'semi-automatic-web-sealer-with-shrink-tunnel-bottles': 'Semi automatic bottle web sealer with shrink tunnel from our Chinchoti, Vasai factory. Compare operator loading, bundle patterns and price scope.',
+  'semi-automatic-web-sealer-with-shrink-tunnel': 'Semi automatic web sealer with shrink tunnel for boxes from our Chinchoti, Vasai factory. Review loading, pack dimensions and indicative pricing.',
+  'automatic-liquid-filling-line-setup': 'Automatic liquid filling line supply from Vasai near Mumbai. Plan bottle filling, capping, labelling, trials and a complete-system quotation.',
+  '6-head-liquid-filling-machine': '6 head liquid filling machine supply from Vasai near Mumbai. Review liquid properties, fill volumes, per-head trials and the selected configuration price.',
+  'pallet-stretch-wrapping': 'Pallet stretch wrapping machine supply from Vasai near Mumbai. Compare pallet loads, wrap patterns, film and indicative pricing for your warehouse.',
+  'pvc-belt-conveyor': 'PVC belt conveyor supply from Vasai near Mumbai for packaging lines. Review belt width, load, layout and the guide rate per metre. Get a complete quote.',
+  'double-door-chamber-vacuum-machine-with-conveyor': 'Double chamber vacuum packaging machine supply from Vasai near Mumbai. Review bags, chamber fit, conveyors and base-unit versus complete-system pricing.',
+  'band-sealer-machine': 'Continuous band sealer machine supply from Vasai near Mumbai. Review pouch material, filled weight, sealing trials and indicative model prices.',
+};
+
 // Selection topics describe what to review, without adding unverified ratings.
 const SELECTION_SUMMARIES: Readonly<Record<string, string>> = {
   'automatic-carton-taping-with-box-strapping': 'Compare carton sizes, tape and strap options for your packing line.',
@@ -46,6 +62,7 @@ export function plainProductText(value: string) {
 }
 
 export function machineProductDescription(product: Pick<ProductData, 'slug' | 'title' | 'shortDesc'> & { seoDesc?: string }) {
+  if (LOCAL_BUYER_DESCRIPTIONS[product.slug]) return LOCAL_BUYER_DESCRIPTIONS[product.slug];
   const summary = SELECTION_SUMMARIES[product.slug];
   if (!summary) return buildMetaDescription(plainProductText(product.seoDesc || ''), plainProductText(product.shortDesc));
   const description = `${plainProductText(product.title)}. ${summary}`;

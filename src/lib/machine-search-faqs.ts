@@ -27,6 +27,15 @@ export function machineSearchFaqs(product: ProductData) {
   if (product.slug === 'pallet-stretch-wrapping') answers.unshift(
     { q: 'Is a pallet stretch wrapping machine the same as a shrink wrapping machine?', a: 'No. Pallet stretch wrapping tensions stretch film around a unit load to help contain it. Shrink wrapping uses suitable shrink film and heat. Select the wrapping process around the pallet, load stability, handling method and transport requirements rather than treating the films or machines as interchangeable.' },
   );
+  if (/web-sealer/.test(product.slug)) answers.unshift(
+    { q: 'Should I choose an automatic or semi automatic bottle or carton web sealer?', a: 'Choose using the actual bundle or carton dimensions, pack stability, film, available operators and accepted finished packs per shift. A semi automatic arrangement includes operator work; an automatic arrangement needs a defined feeding, grouping and discharge scope. Compare bottle and carton formats separately and confirm the full cycle with representative samples.' },
+  );
+  if (/liquid-filling|6-head/.test(product.slug)) answers.push(
+    { q: 'Can you supply a liquid filling line for Vasai, Palghar, Mumbai or Delhi?', a: 'We review liquid filling enquiries from our Vasai, Mumbai-region base and coordinate supply for the agreed destination. Specify the liquid, bottle, cap, label, fill quantity and accepted output. The six-head filler and a complete filling, capping and labelling line have different quotation scopes. Delhi is a supply market, not a separate Spectra Pack factory. Confirm any piston, semi automatic, hot-fill or aseptic requirement explicitly; a general catalogue entry does not establish that configuration.' },
+  );
+  if (/conveyor/.test(product.slug) && !/vacuum/.test(product.slug)) answers.push(
+    { q: 'Do you supply packaging conveyors or raw conveyor belts in the Vasai and Mumbai region?', a: 'Our catalogue covers complete packaging conveyor arrangements, including belt, modular, slat and roller formats, offered for supply and application review from Vasai. Share the product footprint, load, transfer heights, route and required output. A raw replacement belt, an inclined conveyor and a complete packaging-line conveyor are different requirements; confirm the drawing, components and tested load in the quotation.' },
+  );
   const keys = new Set(answers.map(item => item.q.toLowerCase()));
   return [...answers, ...product.faqs.filter(item => !keys.has(item.q.trim().toLowerCase()))];
 }

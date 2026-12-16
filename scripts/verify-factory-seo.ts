@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { COMPANY_INFO, PRODUCTS } from '../src/lib/data';
 import { machineSearchFaqs } from '../src/lib/machine-search-faqs';
 import { machinePriceGuidance } from '../src/lib/machine-price-guidance';
+import { machineProductDescription } from '../src/lib/machine-product-seo';
 import { buildCatalogSystemInstruction, buildFallbackChatReply } from '../src/lib/chatbot';
 
 async function main() {
@@ -12,6 +13,8 @@ async function main() {
   assert.equal(COMPANY_INFO.factoryMapUrl, 'https://www.google.com/maps?cid=3042397258996185785');
   assert.equal(COMPANY_INFO.factoryAddress.postalCode, '401208');
   for (const product of products) {
+    const description = machineProductDescription(product);
+    assert(description.length <= 160, product.slug + ': concise complete search description');
     const answers = machineSearchFaqs(product);
     assert(answers.length >= 4, product.slug + ': buyer answers');
     assert.equal(new Set(answers.map(answer => answer.q)).size, answers.length);
