@@ -132,15 +132,6 @@ const PRODUCT_VIDEOS: Readonly<Record<string, readonly ProductVideo[]>> = {
       "thumbnail_url": "https://i.ytimg.com/vi/8NNBj0uodh4/hqdefault.jpg"
     }
   ],
-  "automatic-capping-machine": [
-    {
-      "id": "ZlGjfC4Xaro",
-      "title": "Bottle Capping Machine Demo | Spectra Pack Machines",
-      "label": "Bottle-capping demonstration",
-      "url": "https://www.youtube.com/watch?v=ZlGjfC4Xaro",
-      "thumbnail_url": "https://i.ytimg.com/vi/ZlGjfC4Xaro/hqdefault.jpg"
-    }
-  ],
   "band-sealer-machine": [
     {
       "id": "bAX3m4_Q0jE",
