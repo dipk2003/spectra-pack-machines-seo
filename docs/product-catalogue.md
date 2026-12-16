@@ -22,6 +22,12 @@ Automatic Carton Taping and Box Strapping Machine for corrugated shipping carton
 
 ## Shrink wrapping and tunnels
 
+Compare the machine scope, sample requirements and indicative quotation guidance in the official website guides:
+
+- Semi automatic bottle web sealer: [buying and price guide](https://spectrapackmachines.com/products/semi-automatic-web-sealer-with-shrink-tunnel-bottles/buying-guide) · [sample trial checklist](https://spectrapackmachines.com/products/semi-automatic-web-sealer-with-shrink-tunnel-bottles/trial-checklist)
+- Web sealing station or complete sealer/tunnel arrangement: [buying and price guide](https://spectrapackmachines.com/products/web-sealer-machine/buying-guide) · [sample trial checklist](https://spectrapackmachines.com/products/web-sealer-machine/trial-checklist)
+- Shrink tunnel selection: [buying and price guide](https://spectrapackmachines.com/products/shrink-tunnel-machine/buying-guide) · [sample trial checklist](https://spectrapackmachines.com/products/shrink-tunnel-machine/trial-checklist)
+
 ### [Semi Automatic Web Sealer with Shrink Tunnel for Bottles](https://spectrapackmachines.com/products/semi-automatic-web-sealer-with-shrink-tunnel-bottles)
 
 Semi automatic web sealer with shrink tunnel for bottle multipacks, including grouped water and beverage bottles; confirm bundle pattern and output with a sample trial.
