@@ -4,6 +4,22 @@ import { machineDetailsModifiedAt } from './machine-purchase-details';
 
 export const MACHINE_PRODUCT_SEO_UPDATED_AT = '2026-12-16';
 
+// Distinguish the official model pages for the report's primary buyer searches.
+const LOCAL_BUYER_TITLES: Readonly<Record<string, string>> = {
+  'shrink-tunnel-machine': 'SPST-101 Shrink Tunnel Machine in Vasai',
+  'portable-shrink-tunnel': 'Portable Shrink Tunnel Machine in Vasai near Mumbai',
+  'automatic-liquid-filling-line-setup': 'Automatic Liquid Filling Line Supplier in Vasai',
+  '6-head-liquid-filling-machine': '6 Head Liquid Filling Machine Supplier in Vasai',
+  'pallet-stretch-wrapping': 'Pallet Stretch Wrapping Machine Supplier in Vasai',
+  'pvc-belt-conveyor': 'PVC Belt Conveyor for Packaging Lines in Vasai',
+  'double-door-chamber-vacuum-machine-with-conveyor': 'Double Chamber Vacuum Packaging Machine in Vasai',
+  'band-sealer-machine': 'Continuous Band Sealer Machine Supplier in Vasai',
+};
+
+export function machineProductTitle(product: Pick<ProductData, 'slug' | 'title'> & { seoTitle?: string }) {
+  return LOCAL_BUYER_TITLES[product.slug] || product.seoTitle || product.title;
+}
+
 // Local buyer intents from the owner's keyword report; scope remains truthful.
 const LOCAL_BUYER_DESCRIPTIONS: Readonly<Record<string, string>> = {
   'shrink-tunnel-machine': 'SPST-101 shrink tunnel machine in Vasai near Mumbai. Compare heat-shrink clearance, film, conveyor options and indicative prices. Request a quote.',

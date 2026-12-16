@@ -13,7 +13,7 @@ import { categoryToSlug } from '@/lib/categories';
 import { buildAbsoluteSeoTitle } from '@/lib/seo';
 import { machineBuyingGuide } from '@/lib/machine-buying-guide';
 import { MODEL_GUIDE_PROFILES, modelGuideHref } from '@/lib/model-guides';
-import { machineProductDescription, machineProductModifiedAt, plainProductText } from '@/lib/machine-product-seo';
+import { machineProductDescription, machineProductTitle, machineProductModifiedAt, plainProductText } from '@/lib/machine-product-seo';
 import { machineResources } from '@/lib/machine-resources';
 import { machinePriceGuidance, machinePriceOffers, formatMachinePrice, machinePriceSummary } from '@/lib/machine-price-guidance';
 import styles from './page.module.css';
@@ -36,12 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) return {};
   const description = machineProductDescription(product);
   return completePageMetadata({
-    title: { absolute: buildAbsoluteSeoTitle(product.seoTitle, product.title) },
+    title: { absolute: buildAbsoluteSeoTitle(machineProductTitle(product), product.title) },
     description,
     keywords: [...machineSearchKeywords(product.title, product.category), product.modelNo].filter(Boolean),
     alternates: { canonical: `/products/${product.slug}` },
     openGraph: {
-      title: `${product.title} | Spectra Pack Machines`,
+      title: buildAbsoluteSeoTitle(machineProductTitle(product), product.title),
       description,
       url: `/products/${product.slug}`,
       type: 'website',
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: product.title,
+      title: buildAbsoluteSeoTitle(machineProductTitle(product), product.title),
       description,
       images: product.image ? [product.image] : [],
     },
