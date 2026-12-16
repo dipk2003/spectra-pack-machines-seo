@@ -1,8 +1,16 @@
 # Spectra Pack Machines: product catalogue
 
-Updated 12 December 2026.
+Updated 16 December 2026.
 
 Explore packaging equipment from Spectra Pack Machines, based in Vasai, Maharashtra, India. The links below open the official model pages with specifications, selection guidance and quotation enquiries. Final machine configuration depends on the actual product, packaging material, output and installation layout.
+
+## Factory visits and sample trials
+
+Spectra Pack Machines manufactures web sealers with shrink tunnels and L-sealers at its Chinchoti, Vasai East factory near Mumbai. Other catalogue families are offered for supply; confirm their original manufacturer and demonstration arrangements.
+
+For machine visits, use the [Chinchoti factory visit guide](https://spectrapackmachines.com/factory) and [exact factory Google Maps listing](https://www.google.com/maps?cid=3042397258996185785). The Vasai West administrative office is a different location. Confirm an appointment and trial materials before travelling.
+
+Prepare with the [web sealer and L-sealer sample trial checklist](factory-trial-checklist.md).
 
 [Browse all machines](https://spectrapackmachines.com/machines) · [Request a quotation](https://spectrapackmachines.com/contact)
 
