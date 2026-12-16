@@ -70,11 +70,12 @@ export default async function PackagingMachinesIndiaPage() {
             <span className={styles.eyebrow}><MapPin size={15} /> Pan-India Machine Supply</span>
             <h1>Packaging Machines for <span>Production Teams Across India</span></h1>
             <p className={styles.heroDescription}>
-              Spectra Pack Machines manufactures shrink wrapping, sealing, vacuum packaging, conveyor,
-              and pallet stretch wrapping systems in Maharashtra and supplies them to industrial markets nationwide.
+              Spectra Pack Machines manufactures web sealers with shrink tunnels and L-sealers at Chinchoti,
+              Vasai East, near Mumbai. Other catalog families are offered for supply to industrial markets nationwide.
             </p>
             <div className={styles.heroActions}>
               <Link href="/schedule-meeting" className="btn btn-accent btn-lg">Get Machine Recommendation <ArrowRight size={17} /></Link>
+              <Link href="/factory" className="btn btn-white btn-lg">Chinchoti Factory & Sample Trials</Link>
               <Link href="/packaging-machines/international" className="btn btn-white btn-lg">International Enquiries <ArrowRight size={17} /></Link>
               <a href={`tel:${primaryPhone}`} className="btn btn-white btn-lg">Call {COMPANY_INFO.phone[0]}</a>
             </div>

@@ -2,7 +2,7 @@ import type { ProductData } from './data';
 import { buildMetaDescription } from './seo';
 import { machineDetailsModifiedAt } from './machine-purchase-details';
 
-export const MACHINE_PRODUCT_SEO_UPDATED_AT = '2026-12-15';
+export const MACHINE_PRODUCT_SEO_UPDATED_AT = '2026-12-16';
 
 // Selection topics describe what to review, without adding unverified ratings.
 const SELECTION_SUMMARIES: Readonly<Record<string, string>> = {
@@ -17,7 +17,7 @@ const SELECTION_SUMMARIES: Readonly<Record<string, string>> = {
   '6-head-liquid-filling-machine': 'Review fill volumes, nozzle options and per-head accuracy trials.',
   'automatic-web-sealer-with-shrink-tunnel-bottles': 'Review bottle grouping, shrink film and line integration.',
   'portable-shrink-tunnel': 'Review pack clearance, shrink film and installation requirements.',
-  'shrink-tunnel-machine': 'Compare tunnel openings, film requirements and conveyor options.',
+  'shrink-tunnel-machine': 'Review heat shrink wrapping, tunnel clearance, film and conveyor options.',
   'l-sealer-with-shrink-tunnel-machine': 'Review pack sizes, shrink film and sealing station options.',
   'sleeve-shrink-wrapping-machine': 'Review container sizes, sleeve placement and shrink trials.',
   'semi-automatic-web-sealer-with-shrink-tunnel': 'Review carton dimensions, operator loading and shrink film.',

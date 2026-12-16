@@ -47,7 +47,6 @@ export default function ContactPage() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [spamShield, setSpamShield] = useState(createSpamShieldPayload);
-  const headOfficeMap = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(COMPANY_INFO.headOffice)}`;
   const factoryMap = COMPANY_INFO.factoryMapUrl;
   const phoneError = form.phoneNumber
     ? getPhoneValidationMessage(form.phoneCountry, form.phoneNumber)
@@ -356,6 +355,7 @@ export default function ContactPage() {
                   <div>
                     <h3>Head Office — Vasai West</h3>
                     <p>{COMPANY_INFO.headOffice}</p>
+                    <p>Administration and correspondence. For machine demonstrations, use the Chinchoti factory directions.</p>
                   </div>
                 </div>
                 <div className={styles.infoCard}>
@@ -385,8 +385,8 @@ export default function ContactPage() {
                   <a href={factoryMap} target="_blank" rel="noopener noreferrer" className={styles.mapLink}>
                     Factory — Chinchoti <ArrowUpRight size={16} />
                   </a>
-                  <a href={headOfficeMap} target="_blank" rel="noopener noreferrer" className={styles.mapLink}>
-                    Head Office — Vasai West <ArrowUpRight size={16} />
+                  <a href="/factory" className={styles.mapLink}>
+                    Factory visit and sample trial checklist <ArrowUpRight size={16} />
                   </a>
                 </div>
               </div>

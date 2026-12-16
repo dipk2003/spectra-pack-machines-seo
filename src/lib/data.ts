@@ -27,6 +27,15 @@ export const COMPANY_INFO = {
   factory:
     'Royal I.T. Industrial Estate, Ground Floor, Gala No-11, Saaghpada, Chinchoti, Kaman, Vasai East, Palghar, Maharashtra - 401208, India',
   factoryMapUrl: 'https://www.google.com/maps?cid=3042397258996185785',
+  factoryPlaceId: 'ChIJcewcsi-l5zsRufoWEDDEOCo',
+  factoryAddress: {
+    '@type': 'PostalAddress' as const,
+    streetAddress: 'Ground Floor, Gala No-11, Royal I.T. Industrial Estate, Saaghpada, Chinchoti, Kaman',
+    addressLocality: 'Vasai East',
+    addressRegion: 'Maharashtra',
+    postalCode: '401208',
+    addressCountry: 'IN',
+  },
   website: 'https://spectrapackmachines.com',
   yearsOfExperience: currentYear - industryExperienceSince,
   machineSolutions: 70,
@@ -180,7 +189,7 @@ export const INDUSTRIES = [
 export const FAQS = [
   {
     q: 'What is Spectra Pack Machines and where is it based?',
-    a: 'Spectra Pack Machines is an industrial packaging machinery manufacturer and supplier based in Vasai, near Mumbai, Maharashtra, India. Its head office is in Vasai West and factory in Vasai East, Palghar. It supplies equipment for filling, wrapping, sealing, vacuum packing and conveyors.',
+    a: 'Spectra Pack Machines manufactures web sealers with shrink tunnels and L-sealers at Royal I.T. Industrial Estate, Gala No-11, Saaghpada, Chinchoti, Kaman, Vasai East, Maharashtra 401208, near Mumbai. Other catalog machines are offered for supply. Factory directions are available on the factory visit page.',
   },
   {
     q: 'When was the company established, and why does it mention experience since 2001?',
@@ -188,7 +197,7 @@ export const FAQS = [
   },
   {
     q: 'What types of packaging machines does Spectra Pack Machines manufacture?',
-    a: 'Our catalog covers shrink wrapping, sealing, vacuum packaging, automatic liquid filling and capping, conveyors, and pallet stretch wrapping for Indian production lines.',
+    a: 'We manufacture automatic and semi-automatic web sealers with shrink tunnels and L-sealers at our Chinchoti factory. Other catalog families, including filling, capping, conveyors, vacuum packaging and pallet wrapping, are offered for supply; confirm the manufacturer and support scope in the written offer.',
   },
   {
     q: 'Do you offer both semi-automatic and automatic machines?',
@@ -208,7 +217,7 @@ export const FAQS = [
   },
   {
     q: 'Can I visit your office or factory?',
-    a: 'Yes. You can schedule a discussion and coordinate a meeting at our Vasai West head office or a factory visit with the Spectra Pack team at our Vasai East, Palghar facility.',
+    a: 'For machine demonstrations, product trials and factory visits, use our Chinchoti, Vasai East factory and its exact Google Maps listing. Call ahead to confirm the appointment and the machine available for your trial. The Vasai West office is for administration and correspondence.',
   },
   {
     q: 'Do you support custom conveyor or machine layouts?',

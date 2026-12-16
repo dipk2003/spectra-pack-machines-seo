@@ -85,6 +85,7 @@ export default async function Footer() {
               <ul className={styles.footerLinks}>
                 <li><Link href="/">Home</Link></li>
                 <li><Link href="/about">About Us</Link></li>
+                <li><Link href="/factory">Visit Our Chinchoti Factory</Link></li>
                 <li><Link href="/services">Services</Link></li>
                 <li><Link href="/solutions">Packaging Solutions & Buying Advice</Link></li>
                 <li><Link href="/packaging-machines">India Reach</Link></li>

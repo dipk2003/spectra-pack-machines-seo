@@ -16,7 +16,7 @@ export const metadata: Metadata = completePageMetadata({
 });
 
 const companyQuestions = [
-  { q: 'What is Spectra Pack Machines?', a: 'Spectra Pack Machines is an industrial packaging machinery manufacturer and supplier based in Vasai, near Mumbai, Maharashtra, India. Its equipment covers filling, capping, labelling, shrink wrapping, sealing, vacuum packaging, conveyors and pallet stretch wrapping.' },
+  { q: 'What is Spectra Pack Machines?', a: 'Spectra Pack Machines manufactures web sealers with shrink tunnels and L-sealers at its Chinchoti, Vasai East factory near Mumbai. Other catalog families are offered for supply. Confirm the model, original manufacturer and support scope in the quotation.' },
   { q: 'Was the company established in 2001 or 2025?', a: 'The business was established in 2025. The team\'s packaging-industry experience dates to 2001. The team\'s prior experience is separate from the business establishment date.' },
   { q: 'How can a buyer verify the supplier before ordering?', a: 'Contact the published business numbers, arrange a factory discussion or product trial, and request the legal business and tax details used on the quotation. Ask for the proposed configuration, applicable customer references, written warranty and service scope before ordering.' },
   { q: 'Do Pune or Delhi pages mean there is a local factory?', a: 'No. The head office is in Vasai West and the manufacturing facility is in Vasai East, Palghar, in the Mumbai region. City pages help buyers plan delivery, installation and service enquiries; those arrangements are confirmed per project.' },

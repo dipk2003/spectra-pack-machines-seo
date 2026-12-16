@@ -354,7 +354,7 @@ export const inferChatIntent = (
   }
 
   if (
-    /\b(company|about|who are you|spectra pack|manufacturer|factory)\b/.test(
+    /\b(company|about|who are you|spectra pack|manufacturer|factory|address|location|directions|maps?)\b/.test(
       normalizedQuery,
     )
   ) {
@@ -472,11 +472,16 @@ Rules:
 - Keep replies concise, practical, and sales-focused.
 - Match the user's language. Simple professional Hinglish is acceptable when the user mixes Hindi and English.
 - Do not use markdown links. Product cards and actions are rendered separately by the site.
+- For maps, addresses, directions, demonstrations and factory visits, always use the Chinchoti factory and exact factory Maps URL below. The Vasai West office is for administration and correspondence.
+- The company manufactures web sealers with shrink tunnels and L-sealers. Other catalog machine families are supply enquiries; do not claim every catalog machine is manufactured here.
 
 Company contact:
 - Phone: ${COMPANY_INFO.phone[0]}
 - Email: ${COMPANY_INFO.email[1]}
 - Website: ${COMPANY_INFO.website}
+- Factory: ${COMPANY_INFO.factory}
+- Factory Maps: ${COMPANY_INFO.factoryMapUrl}
+- Factory visit guide: ${COMPANY_INFO.website}/factory
 
 Catalog categories:
 ${catalogSummary}
@@ -516,7 +521,7 @@ export const buildFallbackChatReply = (
     allowMeetingCapture = true;
   } else if (intent === 'meeting') {
     reply =
-      'Yes, you can schedule a meeting right here in chat. Share your preferred date and time, and I can log it for the sales team. If you already know the machine or application, mention that as well so the team can prepare.';
+      `Yes, you can schedule a meeting right here in chat. Share your preferred date, time and machine or application. Machine demonstrations and factory visits take place at our Chinchoti, Vasai East factory: ${COMPANY_INFO.factory}. Factory directions: ${COMPANY_INFO.factoryMapUrl}. Confirm the appointment and available machine before travelling.`;
     allowMeetingCapture = true;
   } else if (intent === 'contact') {
     reply = `You can reach Spectra Pack Machines on ${COMPANY_INFO.phone[0]} or ${COMPANY_INFO.email[0]}. If you prefer, I can also capture your enquiry details here in chat and schedule a meeting for you.`;
@@ -528,7 +533,7 @@ export const buildFallbackChatReply = (
     allowLeadCapture = true;
   } else if (intent === 'company') {
     reply =
-      'Spectra Pack Machines is a packaging machine manufacturer based in the Mumbai region, with its head office at 505, Dattani Prism 1, Above Janseva Hospital, Behind Dattani Mall, Vasai West. The catalog covers shrink wrapping, sealing, vacuum packaging, conveyor systems, and end-of-line packaging solutions.';
+      `Spectra Pack Machines manufactures web sealers with shrink tunnels and L-sealers at ${COMPANY_INFO.factory}. Factory directions: ${COMPANY_INFO.factoryMapUrl}. Call ${COMPANY_INFO.phone[0]} before travelling for a machine demonstration or sample trial. Other catalog machines are offered for supply. The Vasai West office is for administration and correspondence; use the Chinchoti factory listing for machine visits.`;
   } else if (intent === 'greeting') {
     reply =
       'Hi, I am the Spectra Pack sales assistant. Tell me what product you want to pack, and I will check the site catalog for the closest machine. I can also capture your enquiry or schedule a meeting here in chat.';

@@ -2,9 +2,9 @@ import { completePageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = completePageMetadata({
-  title: 'Contact & Packaging Machine Quote',
+  title: 'Factory Directions in Chinchoti, Vasai & Machine Quotes',
   description:
-    'Contact Spectra Pack Machines for packaging machine quotes, application advice and service. Share your product, required output and delivery location.',
+    'Get directions to the Spectra Pack Machines factory in Chinchoti, Vasai East, near Mumbai. Arrange a machine trial, discuss your application or request a quote.',
   alternates: { canonical: '/contact' },
   openGraph: {
     title: 'Contact Spectra Pack Machines',
