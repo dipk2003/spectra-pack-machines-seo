@@ -2,11 +2,13 @@ import type { ProductData } from './data';
 import { buildMetaDescription } from './seo';
 import { machineDetailsModifiedAt } from './machine-purchase-details';
 import { WEB_SEALER_LOCAL_UPDATED_AT, WEB_SEALER_MODEL_SLUGS } from './web-sealer-local';
+import { L_SEALER_PRODUCT_SLUG, L_SEALER_SELECTION_UPDATED_AT } from './l-sealer-selection';
 
 export const MACHINE_PRODUCT_SEO_UPDATED_AT = '2026-12-16';
 
 // Distinguish the official model pages for the report's primary buyer searches.
 const LOCAL_BUYER_TITLES: Readonly<Record<string, string>> = {
+  [L_SEALER_PRODUCT_SLUG]: 'L Sealer with Shrink Tunnel Machine in Vasai',
   'web-sealer-machine': 'Web Sealer Machine with Shrink Tunnel Options',
   'shrink-tunnel-machine': 'SPST-101 Shrink Tunnel Machine in Vasai',
   'portable-shrink-tunnel': 'Portable Shrink Tunnel Machine in Vasai near Mumbai',
@@ -24,6 +26,7 @@ export function machineProductTitle(product: Pick<ProductData, 'slug' | 'title'>
 
 // Local buyer intents from the owner's keyword report; scope remains truthful.
 const LOCAL_BUYER_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  [L_SEALER_PRODUCT_SLUG]: 'Compare the SPLST-302 semi automatic L-sealer and shrink tunnel from our Vasai factory. Review pack fit, film, trials and complete-system quotation scope.',
   'web-sealer-machine': 'Web sealer machines with shrink tunnel options from our Vasai factory near Mumbai. Compare four bottle and box models, demonstrations and quotation scope.',
   'shrink-tunnel-machine': 'SPST-101 shrink tunnel machine in Vasai near Mumbai. Compare heat-shrink clearance, film, conveyor options and indicative prices. Request a quote.',
   'portable-shrink-tunnel': 'Portable shrink tunnel machine supply from Vasai near Mumbai. Review pack clearance, film, power supply and the indicative price before requesting a quote.',
@@ -93,5 +96,6 @@ export function machineProductModifiedAt(slug: string, storedDate: string) {
   const detailsDate = machineDetailsModifiedAt(slug, storedDate);
   const familyUpdated = slug === 'web-sealer-machine' || WEB_SEALER_MODEL_SLUGS.some(model => model === slug)
     ? Date.parse(WEB_SEALER_LOCAL_UPDATED_AT) : 0;
-  return new Date(Math.max(detailsDate?.getTime() || 0, Date.parse(MACHINE_PRODUCT_SEO_UPDATED_AT), familyUpdated));
+  const lSealerUpdated = slug === L_SEALER_PRODUCT_SLUG ? Date.parse(L_SEALER_SELECTION_UPDATED_AT) : 0;
+  return new Date(Math.max(detailsDate?.getTime() || 0, Date.parse(MACHINE_PRODUCT_SEO_UPDATED_AT), familyUpdated, lSealerUpdated));
 }
