@@ -7,6 +7,8 @@ import {
   webSealerMarketHref, webSealerQuoteHref, type WebSealerMarket,
 } from '@/lib/web-sealer-local';
 import styles from './WebSealerMarketPage.module.css';
+import ProductVideoLinks from '@/components/products/ProductVideoLinks';
+import { videosForProduct } from '@/lib/product-videos';
 
 type Props = { market: WebSealerMarket; products: ProductRecord[] };
 
@@ -41,6 +43,7 @@ export default function WebSealerMarketPage({ market, products }: Props) {
   const url = COMPANY_INFO.website + path;
   const title = `Web Sealer Machine with Shrink Tunnel in ${market.name}`;
   const quoteHref = webSealerQuoteHref(market);
+  const modelVideos = models.flatMap(product => videosForProduct(product.slug).slice(0, 1));
   const faqs = [
     { q: 'Does a web sealer quotation include the shrink tunnel?', a: 'Confirm the quoted scope. A web sealer forms and seals the film sleeve; the shrink tunnel applies controlled heat to shrink suitable film around the pack. A complete system also needs the agreed feeding, transfers, discharge handling and controls. A component price does not establish the price of that complete system.' },
     ...market.faqs,
@@ -98,6 +101,8 @@ export default function WebSealerMarketPage({ market, products }: Props) {
       <ModelComparison market={market} products={models} />
       <p><Link className={styles.textLink} href="/products/web-sealer-machine">Read the main web sealer selection guide</Link></p>
     </div></section>
+
+    <ProductVideoLinks videos={modelVideos} />
 
     <section className={styles.section} aria-labelledby="market-planning"><div className="container">
       <div className={styles.sectionHead}><p className="section-label">Your {market.name} project</p><h2 id="market-planning">{market.planningHeading}</h2><p>{market.planningIntro}</p></div>

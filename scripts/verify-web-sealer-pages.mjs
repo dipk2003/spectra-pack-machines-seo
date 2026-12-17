@@ -24,6 +24,9 @@ for (const [slug, name] of markets) {
   const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map(match => plain(match[1]));
   assert.deepEqual(headings, [`Web Sealer Machine with Shrink Tunnel in ${name}`], `${path}: one focused H1`);
   for (const model of models) assert(html.includes(`href="/products/${model}"`), `${path}: linked model ${model}`);
+  for (const id of ['nMFK3LHtfgw', 'N0bWwvbK6xw', 'cF0gjLkhPp4', 'nwnB5cqE2Mc']) {
+    assert(html.includes(`https://www.youtube.com/watch?v=${id}`), `${path}: reviewed model demonstration ${id}`);
+  }
   for (const [other] of markets.filter(([other]) => other !== slug)) assert(html.includes(`href="/${other}/web-sealer-machine"`), `${path}: market crosslink ${other}`);
   assert(html.includes('3042397258996185785'), `${path}: exact factory Maps CID`);
   assert(html.includes('Chinchoti') && html.includes('Vasai East'), `${path}: real manufacturing location`);
@@ -59,6 +62,7 @@ const { html: sitemap } = await read('/sitemap.xml');
 for (const [market] of markets) assert.equal(sitemap.split(`<loc>${canonicalBase}/${market}/web-sealer-machine</loc>`).length - 1, 1, `${market}: single sitemap URL`);
 const { html: factory } = await read('/factory');
 for (const [market] of markets) assert(factory.includes(`href="/${market}/web-sealer-machine"`), 'Factory links to target markets');
+assert(factory.includes('/catalog/spectra-pack-machines-catalog.pdf?v=20261217'), 'Versioned corrected catalogue download');
 await read('/contact');
 const { html: robots } = await read('/robots.txt');
 assert(!/User-Agent:\s*Google-Extended\s+Disallow:\s*\//i.test(robots), 'No Google-Extended blanket block');

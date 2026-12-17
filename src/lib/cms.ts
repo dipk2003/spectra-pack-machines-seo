@@ -1802,5 +1802,8 @@ export async function upsertSiteSetting(input: Record<string, unknown>) {
 
 export async function getCatalogPath(options?: { access?: ReadAccess }) {
   const catalogSetting = await getSiteSetting('catalog_path', options);
-  return catalogSetting?.value || COMPANY_INFO.catalogPath;
+  const path = catalogSetting?.value || COMPANY_INFO.catalogPath;
+  // Refresh existing cached downloads of the corrected official brochure.
+  return path === '/catalog/spectra-pack-machines-catalog.pdf' || path === `${COMPANY_INFO.website}/catalog/spectra-pack-machines-catalog.pdf`
+    ? `${path}?v=20261217` : path;
 }

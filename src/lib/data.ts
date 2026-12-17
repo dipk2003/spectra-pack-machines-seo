@@ -45,7 +45,7 @@ export const COMPANY_INFO = {
   industryExperienceSince,
   logoPath: '/images/brand/spectra-logo.png',
   displayLogoPath: '/images/brand/spectra-logo.png',
-  catalogPath: '/catalog/spectra-pack-machines-catalog.pdf',
+  catalogPath: '/catalog/spectra-pack-machines-catalog.pdf?v=20261217',
   companyDescription: [
     'Spectra Pack Machines is an industrial packaging machinery business established in 2025, based in Vasai in the Mumbai region of Maharashtra. Our team brings packaging-industry experience dating to 2001. The business establishment date and the team\'s prior experience are separate.',
     'Our manufacturing focus is automatic and semi-automatic web sealers with shrink tunnels and L-sealers for bottle bundles and boxes. Other machines in the catalog are offered for supply. We review each application around the product, pack format, required output and production layout, with supply and support across India.',
