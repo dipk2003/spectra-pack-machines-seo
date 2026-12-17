@@ -107,7 +107,7 @@ const nextConfig = {
       },
       {
         source: '/web-sealer-with-shrink-tunnel',
-        destination: '/products/category/shrink-wrapping-machines',
+        destination: '/products/web-sealer-machine',
         permanent: true,
       },
       {

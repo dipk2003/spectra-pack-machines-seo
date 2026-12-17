@@ -16,6 +16,7 @@ import styles from './page.module.css';
 import { machinePriceSummary, type MachinePriceGuidance } from '@/lib/machine-price-guidance';
 import QuoteReadinessGate from '@/components/forms/QuoteReadinessGate';
 import { assessQuoteQualification, createQuoteQualification } from '@/lib/quote-qualification';
+import { WEB_SEALER_MODEL_SLUGS } from '@/lib/web-sealer-local';
 
 
 function renderDescription(text: string) {
@@ -31,11 +32,13 @@ export default function ProductPageClient({
   allProducts,
   pricing,
   hasVideos = false,
+  pageTitle,
 }: {
   product: ProductData;
   allProducts: ProductData[];
   pricing?: MachinePriceGuidance;
   hasVideos?: boolean;
+  pageTitle?: string;
 }) {
   const [qualification, setQualification] = useState(createQuoteQualification);
   const categoryHref = `/products/category/${product.categorySlug || categoryToSlug(product.category)}`;
@@ -58,7 +61,10 @@ export default function ProductPageClient({
   const [spamShield, setSpamShield] = useState(createSpamShieldPayload);
   const formStartedTracked = useRef(false);
 
-  const relatedProducts = allProducts.filter(p => p.slug !== product.slug && p.category === product.category).slice(0, 3);
+  const webSealerFamily = product.slug === 'web-sealer-machine' || WEB_SEALER_MODEL_SLUGS.some(slug => slug === product.slug);
+  const relatedProducts = webSealerFamily
+    ? allProducts.filter(p => p.slug !== product.slug && WEB_SEALER_MODEL_SLUGS.some(slug => slug === p.slug)).slice(0, 4)
+    : allProducts.filter(p => p.slug !== product.slug && p.category === product.category).slice(0, 3);
   if (relatedProducts.length === 0) {
     relatedProducts.push(...allProducts.filter(p => p.slug !== product.slug).slice(0, 3));
   }
@@ -148,7 +154,7 @@ export default function ProductPageClient({
                   <span className="badge badge-primary">{product.category}</span>
                   {product.modelNo && <span className={styles.modelTag}>{product.modelNo}</span>}
                 </div>
-                <h1 className={styles.heroTitle}>{product.title}</h1>
+                <h1 className={styles.heroTitle}>{pageTitle || product.title}</h1>
                 <p className={styles.heroLead}>{product.shortDesc}</p>
                 <p className={styles.heroDesc}>{renderDescription(product.description)}</p>
                 {pricing && <div className={styles.priceSummary}>

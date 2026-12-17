@@ -9,6 +9,7 @@ import { MODEL_GUIDE_PROFILES, MODEL_GUIDE_TOPICS, MODEL_GUIDES_UPDATED_AT, mode
 import { PACKAGING_SOLUTIONS, PACKAGING_SOLUTIONS_UPDATED_AT } from '@/lib/packaging-solutions';
 import { MACHINE_DETAILS_UPDATED_AT } from '@/lib/machine-purchase-details';
 import { machineProductModifiedAt } from '@/lib/machine-product-seo';
+import { WEB_SEALER_LOCAL_UPDATED_AT, WEB_SEALER_MARKETS, webSealerMarketHref } from '@/lib/web-sealer-local';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = COMPANY_INFO.website;
@@ -117,6 +118,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))),
     ...blogPages,
     ...seoPages,
+    ...(products.some(product => product.slug === 'web-sealer-machine') ? WEB_SEALER_MARKETS : []).map(market => ({
+      url: baseUrl + webSealerMarketHref(market.slug),
+      lastModified: new Date(WEB_SEALER_LOCAL_UPDATED_AT),
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
   ];
   return Array.from(new Map(entries.map((entry) => [entry.url, entry])).values());
 }

@@ -3,6 +3,7 @@ import { COMPANY_INFO } from '@/lib/data';
 import { completePageMetadata } from '@/lib/seo';
 import { isManufacturedMachine } from '@/lib/manufacturing-scope';
 import { listProducts } from '@/lib/cms';
+import { WEB_SEALER_MARKETS, webSealerMarketHref } from '@/lib/web-sealer-local';
 
 export const metadata = completePageMetadata({
   title: 'Web Sealer & L-Sealer Factory in Chinchoti, Vasai East',
@@ -46,6 +47,7 @@ export default async function FactoryPage() {
       </div>
     </div></section>
     <section className="section"><div className="container"><h2>Compare our manufactured machine families</h2><div className="seo-guide-grid">{machines.map(machine => <Link className="seo-guide-card" href={`/products/${machine.slug}`} key={machine.slug}><h3>{machine.title}</h3><p>{machine.shortDesc}</p><span>Specifications, price scope and trial guidance →</span></Link>)}</div><p><Link href="/machines">All catalog machines and supply enquiries</Link> · <Link href="/services/manufacturing">Manufacturing scope</Link></p></div></section>
+    <section className="section"><div className="container"><h2>Web sealer and shrink tunnel enquiries by location</h2><p>Review the bottle and box model comparison, factory trial and delivery planning for your production site.</p><nav aria-label="Web sealer service markets" className="seo-guide-grid">{WEB_SEALER_MARKETS.map(market => <Link className="seo-guide-card" key={market.slug} href={webSealerMarketHref(market.slug)}>Web sealer machine with shrink tunnel in {market.name}</Link>)}</nav></div></section>
     <section className="section section-alt"><div className="container"><h2>Factory visit questions</h2>{questions.map(({ q, a }) => <details className="seo-guide-card" key={q}><summary><strong>{q}</strong></summary><p>{a}</p></details>)}</div></section>
   </>;
 }

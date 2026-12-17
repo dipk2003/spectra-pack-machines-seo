@@ -1,0 +1,11 @@
+.tableWrap { width: 100%; overflow-x: auto; margin: 1.5rem 0; border: 1px solid #dce3ed; border-radius: 12px; background: #fff; }
+.table { width: 100%; min-width: 700px; border-collapse: collapse; text-align: left; color: #17243b; }
+.table caption { padding: 1rem; text-align: left; font-weight: 600; }
+.table th, .table td { padding: 1rem; border-top: 1px solid #dce3ed; vertical-align: top; line-height: 1.6; }
+.table thead th { background: #edf3f9; }
+.table th span { display: block; margin-top: .35rem; font-size: .9rem; font-weight: 400; }
+.table a { color: #1355a0; text-decoration: underline; text-underline-offset: 3px; }
+.markets { display: flex; flex-wrap: wrap; gap: .65rem 1rem; margin: 1.5rem 0; }
+.markets a { padding: .65rem .85rem; border: 1px solid #b9cadb; border-radius: 8px; background: #fff; color: #164a80; }
+.tableWrap:focus-visible, .markets a:focus-visible { outline: 3px solid #b75b00; outline-offset: 3px; }
+@media (max-width: 600px) { .markets { display: grid; } .table th, .table td { padding: .8rem; } }

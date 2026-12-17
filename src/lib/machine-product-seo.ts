@@ -1,11 +1,13 @@
 import type { ProductData } from './data';
 import { buildMetaDescription } from './seo';
 import { machineDetailsModifiedAt } from './machine-purchase-details';
+import { WEB_SEALER_LOCAL_UPDATED_AT, WEB_SEALER_MODEL_SLUGS } from './web-sealer-local';
 
 export const MACHINE_PRODUCT_SEO_UPDATED_AT = '2026-12-16';
 
 // Distinguish the official model pages for the report's primary buyer searches.
 const LOCAL_BUYER_TITLES: Readonly<Record<string, string>> = {
+  'web-sealer-machine': 'Web Sealer Machine with Shrink Tunnel Options',
   'shrink-tunnel-machine': 'SPST-101 Shrink Tunnel Machine in Vasai',
   'portable-shrink-tunnel': 'Portable Shrink Tunnel Machine in Vasai near Mumbai',
   'automatic-liquid-filling-line-setup': 'Automatic Liquid Filling Line Supplier in Vasai',
@@ -22,6 +24,7 @@ export function machineProductTitle(product: Pick<ProductData, 'slug' | 'title'>
 
 // Local buyer intents from the owner's keyword report; scope remains truthful.
 const LOCAL_BUYER_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  'web-sealer-machine': 'Web sealer machines with shrink tunnel options from our Vasai factory near Mumbai. Compare four bottle and box models, demonstrations and quotation scope.',
   'shrink-tunnel-machine': 'SPST-101 shrink tunnel machine in Vasai near Mumbai. Compare heat-shrink clearance, film, conveyor options and indicative prices. Request a quote.',
   'portable-shrink-tunnel': 'Portable shrink tunnel machine supply from Vasai near Mumbai. Review pack clearance, film, power supply and the indicative price before requesting a quote.',
   'automatic-web-sealer-with-shrink-tunnel-bottles': 'Automatic bottle web sealer with shrink tunnel, manufactured in Chinchoti, Vasai near Mumbai. Review bundle patterns, film and line integration. Get a quote.',
@@ -88,5 +91,7 @@ export function machineProductDescription(product: Pick<ProductData, 'slug' | 't
 
 export function machineProductModifiedAt(slug: string, storedDate: string) {
   const detailsDate = machineDetailsModifiedAt(slug, storedDate);
-  return new Date(Math.max(detailsDate?.getTime() || 0, Date.parse(MACHINE_PRODUCT_SEO_UPDATED_AT)));
+  const familyUpdated = slug === 'web-sealer-machine' || WEB_SEALER_MODEL_SLUGS.some(model => model === slug)
+    ? Date.parse(WEB_SEALER_LOCAL_UPDATED_AT) : 0;
+  return new Date(Math.max(detailsDate?.getTime() || 0, Date.parse(MACHINE_PRODUCT_SEO_UPDATED_AT), familyUpdated));
 }

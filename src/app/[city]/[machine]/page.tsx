@@ -15,6 +15,8 @@ import { buildAbsoluteSeoTitle, buildMetaDescription } from '@/lib/seo';
 import { machineBuyingGuide } from '@/lib/machine-buying-guide';
 import SolutionLinks from '@/components/solutions/SolutionLinks';
 import { isManufacturedMachine } from '@/lib/manufacturing-scope';
+import { getWebSealerMarket, WEB_SEALER_MARKETS, webSealerMarketHref } from '@/lib/web-sealer-local';
+import WebSealerMarketPage from '@/components/seo/WebSealerMarketPage';
 
 interface Props {
   params: { city: string; machine: string };
@@ -32,10 +34,27 @@ export async function generateStaticParams() {
     }
   }
 
+  if (products.some(product => product.slug === 'web-sealer-machine')) {
+    for (const market of WEB_SEALER_MARKETS) {
+      if (!SEO_CITIES.includes(market.slug)) params.push({ city: market.slug, machine: 'web-sealer-machine' });
+    }
+  }
+
   return params;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const webSealerMarket = params.machine === 'web-sealer-machine' ? getWebSealerMarket(params.city) : undefined;
+  if (webSealerMarket) {
+    const title = `Web Sealer with Shrink Tunnel in ${webSealerMarket.name}`;
+    const description = buildMetaDescription(`Compare automatic and semi automatic web sealer machines with shrink tunnel for ${webSealerMarket.name}. Vasai factory, model specifications, trials and quotation.`, title);
+    const path = webSealerMarketHref(webSealerMarket.slug);
+    return completePageMetadata({
+      title, description, alternates: { canonical: path }, robots: { index: true, follow: true },
+      openGraph: { title, description, url: path, type: 'website', locale: 'en_IN', siteName: COMPANY_INFO.name },
+      twitter: { card: 'summary', title, description },
+    });
+  }
   const cityMarket = SEO_CITY_MARKETS.find((market) => market.slug === params.city);
   const product = await getProductBySlug(params.machine, { publishedOnly: true });
   if (!product || !cityMarket) return {};
@@ -75,6 +94,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SEOLandingPage({ params }: Props) {
+  const webSealerMarket = params.machine === 'web-sealer-machine' ? getWebSealerMarket(params.city) : undefined;
+  if (webSealerMarket) {
+    const products = await listProducts({ publishedOnly: true });
+    if (!products.some(product => product.slug === 'web-sealer-machine')) notFound();
+    return <WebSealerMarketPage market={webSealerMarket} products={products} />;
+  }
   const cityMarket = SEO_CITY_MARKETS.find((market) => market.slug === params.city);
   const [product, products, blogs, services] = await Promise.all([
     getProductBySlug(params.machine, { publishedOnly: true }),
@@ -104,6 +129,10 @@ export default async function SEOLandingPage({ params }: Props) {
     .slice(0, 4);
   const otherMarkets = SEO_CITY_MARKETS
     .filter((market) => market.slug !== cityMarket.slug)
+    .sort((a, b) => {
+      const score = (market: typeof a) => Number(market.region === cityMarket.region) * 2 + Number(['noida', 'mumbai'].includes(market.slug));
+      return score(b) - score(a);
+    })
     .slice(0, 6);
 
   const structuredData = [
@@ -115,7 +144,7 @@ export default async function SEOLandingPage({ params }: Props) {
       name: `${product.title} in ${city}`,
       description: `${product.title} specifications, selection guidance, and quotation support for buyers in ${city}, ${cityMarket.region}.`,
       inLanguage: 'en-IN',
-      mainEntity: { '@type': 'Thing', '@id': `${canonicalUrl}#machine`, name: product.title },
+      mainEntity: { '@id': `${COMPANY_INFO.website}/products/${product.slug}#product` },
       about: { '@type': 'City', name: city, containedInPlace: cityMarket.region },
       isPartOf: { '@type': 'WebSite', name: COMPANY_INFO.name, url: COMPANY_INFO.website },
     },
