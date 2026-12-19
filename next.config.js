@@ -162,6 +162,13 @@ const nextConfig = {
     return [
       {source:'/images/:path*',headers:[{key:'Cache-Control',value:'public, max-age=86400, stale-while-revalidate=604800'}]},
       {source:'/catalog/:path*',headers:[{key:'Cache-Control',value:'public, max-age=86400, stale-while-revalidate=604800'}]},
+      ...['/downloads/desktop-release.json', '/downloads/desktop/latest.yml'].map(source => ({
+        source,
+        headers: [
+          { key: 'Cache-Control', value: 'no-store, max-age=0' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      })),
       {
         source: '/downloads/android-release.json',
         headers: [

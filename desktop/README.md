@@ -1,8 +1,14 @@
-## Version 1.2.2 � bandwidth reduction
+# Spectra CRM Desktop for Windows
+
+## Version 1.3 — automatic Windows updates
+
+Installed Windows apps check for new releases on launch, on resume and every four hours. A validated update downloads in the background and installs when you choose **Quit Spectra CRM**, or **Help → App updates → Restart and install** after saving your work. Closing the window keeps CRM running in the tray, so it does not interrupt work to install an update. Offline transfers retry automatically. Windows shutdown/logoff defers installation until a normal quit to avoid an interrupted installer. The login profile is retained.
+
+Every computer running 1.0–1.2.2 needs the 1.3 Setup **once** to enable this native updater. These older builds cannot install updates automatically. Portable apps continue to offer the official Setup download and cannot update themselves. Shared CRM screens continue to update from the website. The trusted CRM window allows opening follow-up alarm audio without requiring a prior click; normal Windows volume and mute settings still apply.
+
+## Version 1.2.2 — bandwidth reduction
 
 Uses a private change fingerprint for the 30-second alert check, then downloads only minimal lead metadata when it changes (or every five minutes). Customer names, phones, messages, notes and activity history are excluded from the native alert feed. Follow-up due-time checks still run every 30 seconds. App-release checks run every 15 minutes. Requires the matching CRM server revision/alerts routes; install after that server deployment is live. No new OS permissions.
-
-# Spectra CRM Desktop for Windows
 
 ## Version 1.2
 
@@ -18,7 +24,7 @@ Windows 10/11 x64 desktop companion for the live Spectra CRM. Staff and admins u
 
 ## Install and use
 
-Run `artifacts/desktop/Spectra-CRM-Desktop-1.0.0-x64-Setup.exe`. The installer creates Desktop and Start Menu shortcuts for the current Windows user, without administrator rights. A portable EXE is also built for computers where installation is inconvenient. Keep the portable EXE in a stable folder.
+Run `artifacts/desktop/Spectra-CRM-Desktop-1.3.0-x64-Setup.exe`. The installer creates Desktop and Start Menu shortcuts for the current Windows user, without administrator rights. A portable EXE is also built for computers where installation is inconvenient. Keep the portable EXE in a stable folder.
 
 The shared CRM includes role-scoped leads, source/date/interest filters, notes, assignment, follow-ups, work history, sharing, import/export, team and website management, integrations, and the existing PIN-protected developer tools. Phone, WhatsApp, meeting and email links open the appropriate installed app/browser. Telephone calls need a supported Windows phone handler or the existing configured CRM calling provider.
 
@@ -47,6 +53,8 @@ npm run build
 
 Or run `pwsh -File scripts/build-desktop.ps1` from the repository root. Outputs go to `artifacts/desktop/`, including checksums. Dependencies are locked in this separate package and do not change the web app dependencies. No `.env`, server secrets, test accounts or signing keys are included in the app. The installer is currently unsigned; Windows may show an unknown publisher prompt. Distribution with a verified publisher requires an organization code-signing certificate.
 
-Shared web UI updates appear automatically. Runtime updates use a newer installer supplied by the administrator; no silent update/download is performed. For a desktop release, increment `desktop/package.json` and its lockfile version and rebuild. Reinstalling preserves the login profile. The Android APK and desktop installer are separate packages.
+For each Windows release, increment `desktop/package.json` and its lockfile version and rebuild. `npm run build` packages locally with `--publish never`; it does not upload anything. Run `npm run verify:release` to validate the generated metadata, packaged source and checksums, write SHA-256 files, and prepare `public/downloads/desktop/latest.yml` with a version-pinned GitHub installer URL. Publish the matching Setup EXE and `.exe.blockmap` at the public GitHub release `spectrapackmachines-cloud/Spectrapack-Machines` tagged `desktop-<version>` before deploying that website YAML. Publish the generated raw `latest.yml` alongside the artifacts for reference. Never mix metadata and installers from separate builds. The installed app uses the dedicated HTTPS website feed, so independent Android releases or GitHub's Latest selection cannot change the Windows update source. electron-updater verifies the generated installer checksum before installation. Keep the website's `/downloads/desktop-release.json` current too, for older/portable clients that offer a one-time Setup download. The Android APK and desktop installer are separate packages.
+
+The current Windows binaries remain unsigned, consistent with previous releases. No signature verification is disabled or replaced by application code. Signing future installers with an organization code-signing certificate also enables publisher verification through the standard updater configuration. See [electron-updater setup](https://www.electron.build/v26/docs/features/auto-update/) and [publish configuration](https://www.electron.build/v26/docs/publish/).
 
 Security follows [Electron's security guidance](https://www.electronjs.org/docs/latest/tutorial/security/): sandbox and context isolation enabled, no renderer Node access, narrowly validated IPC, exact-origin navigation, and explicit permission handlers. Packaging uses [electron-builder NSIS](https://www.electron.build/docs/nsis/).

@@ -33,6 +33,9 @@ app.once('browser-window-created', (_event, win) => {
       assert.equal(state.node, 'undefined'); assert.equal(state.process, 'undefined');
       assert.equal(state.native.platform, 'desktop'); assert.match(state.native.deviceId, /^[a-f0-9-]{36}$/);
       assert.equal(state.request, 'function');
+      assert.equal(state.native.update.status, 'manual', 'unpackaged tests must not download runtime updates');
+      const audioStarts=await win.webContents.executeJavaScript("(async()=>{const context=new AudioContext();const oscillator=context.createOscillator();oscillator.connect(context.destination);oscillator.start();await context.resume();const running=context.state==='running';oscillator.stop();await context.close();return running;})()");
+      assert.equal(audioStarts,true,'CRM opening alarm must play without a prior click in the trusted desktop window');
       const paused = await win.webContents.executeJavaScript("window.SpectraCRM.request({type:'push_disable'}).then(()=>window.SpectraCRM.state.notifications)");
       assert.equal(paused, false);
       const resumed = await win.webContents.executeJavaScript("window.SpectraCRM.request({type:'push_enable'}).then(()=>window.SpectraCRM.state.notifications)");

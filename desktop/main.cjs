@@ -6,6 +6,7 @@ const { execFile } = require('node:child_process');
 const { ORIGIN, HOME, trustedUrl, externalUrl, safeFilename } = require('./policy.cjs');
 const { snapshotOf, diffNotifications, fetchWorkspace, createAlertReader } = require('./notifications.cjs');
 const {createAlarms}=require('./alarms.cjs');
+const {createUpdates,supportsAutoUpdate,updateLabel}=require('./updates.cjs');
 
 app.setAppUserModelId('com.spectrapackmachines.crm.desktop');
 const icon = join(__dirname, 'icon.ico');
@@ -13,6 +14,7 @@ let win, tray, crmSession, settings, settingsPath;
 let quitting = false, polling = false, timer, connectionTimer, generation = 0;
 let previous = null, reminded = {}, activeUser = null;
 let alarms;
+let updates;
 const alertReader=createAlertReader(fetchJson);
 let nextReleaseCheck=0;
 let locationWanted = false, locationApproved = false, locationStatus = 'off', locationProcess, locationTimer, locationGeneration = 0;
@@ -33,6 +35,7 @@ function sendState() {
     foreground: win.isVisible() && win.isFocused() && !win.isMinimized(),
     notifications: settings.alerts,
     location: locationStatus,
+    update: updates?.state() || { status: 'manual', version: '', percent: 0 },
   });
 }
 
@@ -119,6 +122,7 @@ function refreshTray() {
     { label: 'Check for leads now', click: () => void poll() },
     { label: 'Test Windows notification', click: testNotification },
     { type: 'separator' },
+    { label: updates ? updateLabel(updates.state()) : 'App updates', click: () => void showUpdates() },
     { label: 'Quit Spectra CRM', click: () => app.quit() },
   ]));
 }
@@ -243,6 +247,25 @@ function installMenu() {
 }
 
 async function showUpdates(quiet = false) {
+  if (updates) {
+    const state = await updates.check(true);
+    if (quiet) return { opened: false };
+    const ready = state.status === 'downloaded';
+    const message = ready ? `Spectra CRM ${state.version} is ready to install`
+      : state.status === 'current' ? `Desktop ${app.getVersion()} is up to date`
+      : state.status === 'error' ? 'Could not check for app updates'
+      : 'CRM update is downloading in the background';
+    const result = await dialog.showMessageBox(win, { type: 'info', title: 'Spectra CRM updates', message,
+      detail: ready ? 'Save your current work, then restart to install. You can also keep working; the update installs automatically when you choose Quit Spectra CRM. Your login profile is retained.'
+        : 'Installed Windows apps check automatically on launch, after reconnecting and every four hours. Updates download in the background and install when you choose Quit Spectra CRM. Closing the window keeps CRM running in the tray. Check your internet connection if an update is waiting to retry.',
+      buttons: ready ? ['Restart and install', 'Keep working'] : ['OK'], defaultId: ready ? 1 : 0, cancelId: ready ? 1 : 0 });
+    if (ready && result.response === 0) updates.restart();
+    return { opened: true, update: updates.state() };
+  }
+  if (!app.isPackaged) {
+    if (!quiet) await dialog.showMessageBox(win, { type: 'info', title: 'Spectra CRM updates', message: 'Automatic updates are available in the installed Windows app.' });
+    return { opened: !quiet };
+  }
   try {
     const response = await fetch(`${ORIGIN}/downloads/desktop-release.json`, { signal: AbortSignal.timeout(10000), redirect: 'error' });
     if (!response.ok) throw new Error('Update manifest unavailable');
@@ -251,7 +274,7 @@ async function showUpdates(quiet = false) {
     if (!valid) throw new Error('Invalid update manifest');
     const newer = release.versionName.split('.').reduce((result, value, index) => result || Math.sign(Number(value) - Number(app.getVersion().split('.')[index])), 0) > 0;
     if (quiet && !newer) return { opened: false };
-    const result = await dialog.showMessageBox(win, { type: 'info', title: 'Spectra CRM updates', message: newer ? `Spectra CRM ${release.versionName} is available` : `Desktop ${app.getVersion()} is up to date`, detail: `${release.notes || 'CRM screens update automatically.'}\n\nInstall the newer Setup to update the desktop app. Your login profile is retained.`, buttons: newer ? ['Download update', 'Later'] : ['OK'], defaultId: 0, cancelId: newer ? 1 : 0 });
+    const result = await dialog.showMessageBox(win, { type: 'info', title: 'Spectra CRM updates', message: newer ? `Spectra CRM ${release.versionName} is available` : `Desktop ${app.getVersion()} is up to date`, detail: `${release.notes || 'CRM screens update automatically.'}\n\nInstall the Setup once to enable automatic Windows updates. Portable apps require a manual download. Your login profile is retained.`, buttons: newer ? ['Download update', 'Later'] : ['OK'], defaultId: 0, cancelId: newer ? 1 : 0 });
     if (newer && result.response === 0) await shell.openExternal(release.url);
   } catch {
     if (!quiet) await dialog.showMessageBox(win, { type: 'info', title: 'Spectra CRM updates', message: `Desktop version ${app.getVersion()}`, detail: 'Could not check for updates. Check your internet connection and try again. CRM screens update automatically from the live website.' });
@@ -279,12 +302,13 @@ async function createWindow() {
     backgroundColor: '#f4f6fa', show: false,
     webPreferences: { session: crmSession, preload: join(__dirname, 'preload.cjs'), nodeIntegration: false,
       contextIsolation: true, sandbox: true, webSecurity: true, webviewTag: false, navigateOnDragDrop: false,
-      backgroundThrottling: false, devTools: !app.isPackaged },
+      backgroundThrottling: false, devTools: !app.isPackaged, autoplayPolicy: 'no-user-gesture-required' },
   });
   win.webContents.setUserAgent(`${win.webContents.getUserAgent()} SpectraDesktop/${app.getVersion()}`);
   win.on('page-title-updated', event => { event.preventDefault(); win.setTitle('Spectra CRM'); });
   win.on('ready-to-show', () => { if (!process.argv.includes('--background')) showWindow(); });
   win.on('close', event => { if (!quitting) { event.preventDefault(); win.hide(); sendState(); } });
+  win.on('session-end', () => updates?.sessionEnding());
   for (const event of ['focus', 'blur', 'show', 'hide', 'minimize', 'restore']) win.on(event, () => { syncLocation(); sendState(); });
   win.webContents.on('did-start-navigation', (_event, url, inPlace, mainFrame) => {
     if (mainFrame && !inPlace) {
@@ -341,16 +365,21 @@ async function createWindow() {
   tray = new Tray(nativeImage.createFromPath(icon)); tray.on('double-click', showWindow); refreshTray();
   installMenu(); load();
   alarms=createAlarms({BrowserWindow,ipcMain,icon,onOpen:event=>{if(event.userId!==activeUser)return;showWindow();load(`${ORIGIN}/admin/leads${event.leadId?`?lead=${encodeURIComponent(event.leadId)}`:''}`);},validate:async event=>{if(event.userId!==activeUser||!settings.alerts)return false;const data=await fetchWorkspace(fetchJson);return data?.viewer.userId===activeUser&&data.leads.some(l=>l.id===event.leadId&&l.assignedTo===activeUser&&l.nextFollowUpAt===event.followUp&&!['won','lost','spam'].includes(l.status));}});
-  setTimeout(() => void showUpdates(true), 10000);
+  if (supportsAutoUpdate(app)) {
+    updates=createUpdates({updater:require('electron-updater').autoUpdater,
+      onState:()=>{refreshTray();sendState();},
+      onReady:state=>notify('Spectra CRM update ready',`Version ${state.version} has downloaded. Use Quit Spectra CRM to install, or click to restart after saving your work.`,()=>{showWindow();void showUpdates();})});
+    updates.start();refreshTray();sendState();
+  } else if (app.isPackaged) setTimeout(() => void showUpdates(true), 10000).unref();
   if (!process.argv.includes('--background')) showWindow();
   timer = setInterval(() => void poll(), 30000);
-  powerMonitor.on('resume', () => void poll());
+  powerMonitor.on('resume', () => {void poll();updates?.resume();});
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', showWindow);
-  app.on('before-quit', () => { quitting = true; generation++; pauseLocation(); clearInterval(timer); clearTimeout(connectionTimer); clearNotices(); });
+  app.on('before-quit', () => { quitting = true; generation++; updates?.stop(); pauseLocation(); clearInterval(timer); clearTimeout(connectionTimer); clearNotices(); });
   app.on('window-all-closed', () => { if (quitting) app.quit(); });
   app.whenReady().then(createWindow).catch(error => { dialog.showErrorBox('Spectra CRM could not start', error.message); app.quit(); });
 }

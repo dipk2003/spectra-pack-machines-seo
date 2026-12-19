@@ -1,7 +1,7 @@
 'use client';
 import { useCallback,useEffect,useState } from 'react';
 import { Bell,Download } from 'lucide-react';
-import { openNativeContact } from '@/lib/crm-native';
+import { openNativeContact, type NativeState } from '@/lib/crm-native';
 import styles from './LeadOverview.module.css';
 
 export async function disablePhoneAlerts() {
@@ -18,6 +18,8 @@ export async function disablePhoneAlerts() {
 }
 export default function MobileAppSettings() {
   const [release,setRelease]=useState<{versionName:string;url:string}|null>(null);
+  const [desktopRelease,setDesktopRelease]=useState<{versionName:string;url:string}|null>(null);
+  const [nativeState,setNativeState]=useState<NativeState|null>(null);
   const [native,setNative]=useState(false), [enabled,setEnabled]=useState(false), [busy,setBusy]=useState(false), [message,setMessage]=useState('');
   const [desktop,setDesktop]=useState(false);
   const enable=useCallback(async (requestPermission=true)=>{
@@ -41,13 +43,31 @@ export default function MobileAppSettings() {
   },[]);
   useEffect(()=>{let active=true;fetch('/downloads/android-release.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(value=>{if(active&&value&&/^https:\/\/spectrapackmachines\.com\/downloads\/[^/]+\.apk$/.test(value.url))setRelease(value);}).catch(()=>undefined);return()=>{active=false;};},[]);
   useEffect(()=>{
-    const changed=()=>{setNative(!!window.SpectraCRM);setEnabled(!!window.SpectraCRM?.state.notifications);setDesktop(window.SpectraCRM?.state.platform==='desktop');};
+    if(!desktop)return;
+    let active=true;
+    fetch('/downloads/desktop-release.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(value=>{
+      if(active&&value&&/^\d+\.\d+\.\d+$/.test(value.versionName||'')&&/^https:\/\/github\.com\/spectrapackmachines-cloud\/Spectrapack-Machines\/releases\/download\/[\w.-]+\/Spectra-CRM-Desktop-[\d.]+-x64-Setup\.exe$/.test(value.url||''))setDesktopRelease(value);
+    }).catch(()=>undefined);
+    return()=>{active=false;};
+  },[desktop]);
+  useEffect(()=>{
+    const changed=()=>{setNative(!!window.SpectraCRM);setEnabled(!!window.SpectraCRM?.state.notifications);setDesktop(window.SpectraCRM?.state.platform==='desktop');setNativeState(window.SpectraCRM?.state||null);};
     const ready=()=>{changed();void enable(false);};ready();window.addEventListener('spectra-native-ready',ready);window.addEventListener('spectra-native-state',changed);
     return ()=>{window.removeEventListener('spectra-native-ready',ready);window.removeEventListener('spectra-native-state',changed);};
   },[enable]);
   if(desktop) return <section className={styles.share} aria-label="Windows app settings"><h3>Windows alerts &amp; app updates</h3>
-    <p>Desktop version {typeof window!=='undefined'?window.SpectraCRM?.state.version:''}. New leads, assignments and follow-ups are checked every 30 seconds while you are signed in. Closing the window keeps CRM running in the system tray.</p>
-    <div className={styles.shareActions}><button className={styles.action} disabled={busy} onClick={()=>void (enabled?disablePhoneAlerts().then(()=>{setEnabled(false);setMessage('Windows alerts paused.');}):enable()).catch(()=>setMessage('Could not change Windows alerts. Use the Notifications menu in the app.'))}><Bell size={16}/>{enabled?'Pause Windows alerts':'Enable Windows alerts'}</button><button className={styles.action} onClick={()=>void window.SpectraCRM?.request({type:'check_update'}).catch(()=>setMessage('Ask your administrator for the latest desktop installer.'))}><Download size={16}/>App updates</button><button className={styles.action} onClick={()=>void window.SpectraCRM?.request({type:'test_alarm'}).catch(()=>setMessage('Install the latest app to test alarm sound.'))}><Bell size={16}/>Test alarm</button><a className={styles.action} href="https://github.com/spectrapackmachines-cloud/Spectrapack-Machines/releases/download/desktop-1.2.2/Spectra-CRM-Desktop-1.2.2-x64-Setup.exe">Download Windows update</a></div>
+    <p>Desktop version {nativeState?.version}. New leads, assignments and follow-ups are checked every 30 seconds while you are signed in. Closing the window keeps CRM running in the system tray.</p>
+    {!nativeState?.update||nativeState.update.status==='manual'
+      ? <p><strong>One-time Windows setup needed.</strong> Install Windows Setup 1.3.0 or newer once on this laptop to enable automatic updates. Portable copies need the installed app. Your login profile is retained.</p>
+      : <p>Automatic Windows updates are enabled. New versions download in the background and install when you choose Quit Spectra CRM, or restart from App updates after saving your work.</p>}
+    {nativeState?.update&&nativeState.update.status!=='manual'&&<div role="status" aria-live="polite">
+      {nativeState.update.status==='downloading'?<><p>Downloading version {nativeState.update.version}: {nativeState.update.percent}%</p><progress aria-label="Windows update download" value={nativeState.update.percent} max={100}/></>
+        : <p>{nativeState.update.status==='downloaded'?`Version ${nativeState.update.version} is ready. Open App updates to restart and install.`
+          :nativeState.update.status==='checking'?'Checking for Windows updates…'
+          :nativeState.update.status==='error'?'Update check will retry automatically. Check your internet connection.'
+          :nativeState.update.status==='current'?'Windows app is up to date.':'Windows updates are checked automatically.'}</p>}
+    </div>}
+    <div className={styles.shareActions}><button className={styles.action} disabled={busy} onClick={()=>void (enabled?disablePhoneAlerts().then(()=>{setEnabled(false);setMessage('Windows alerts paused.');}):enable()).catch(()=>setMessage('Could not change Windows alerts. Use the Notifications menu in the app.'))}><Bell size={16}/>{enabled?'Pause Windows alerts':'Enable Windows alerts'}</button><button className={styles.action} onClick={()=>void window.SpectraCRM?.request({type:'check_update'}).catch(()=>setMessage('Could not check for Windows updates. Try again when connected.'))}><Download size={16}/>{nativeState?.update?.status==='downloaded'?'Restart and install update':'App updates'}</button><button className={styles.action} onClick={()=>void window.SpectraCRM?.request({type:'test_alarm'}).catch(()=>setMessage('Install the latest app to test alarm sound.'))}><Bell size={16}/>Test alarm</button>{desktopRelease&&<a className={styles.action} href={desktopRelease.url}>Download Windows Setup {desktopRelease.versionName}</a>}</div>
     <p>Windows notifications need internet and an active CRM session. An unanswered follow-up rings again after 15 minutes. Allow Spectra CRM in Windows notification settings. Quit stops alerts; Start with Windows is available from the app menu.</p>{message&&<p role="status">{message}</p>}
   </section>;
   return <section className={styles.share} aria-label="Android app settings"><h3>Phone alerts &amp; app updates</h3>
