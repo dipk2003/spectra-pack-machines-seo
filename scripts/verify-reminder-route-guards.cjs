@@ -14,7 +14,8 @@ const mocks={
  '@/lib/machine-drawing':{validateMachineDrawing},
  '@/lib/machine-drawing-pdf':{createMachineDrawingPdf:async()=>{pdfCalls++;return new TextEncoder().encode('%PDF-1.7 synthetic route fixture');}},
  '@/lib/rate-limit':{enforceMappedRateLimit:async()=>({limitedResponse:null,headers:{}})},
- '@/lib/crm':{listCrmTeam:async()=>[]},'@/lib/crm-push':{pushConfigured:()=>false}
+ '@/lib/crm':{listCrmTeam:async()=>[]},'@/lib/crm-push':{pushConfigured:()=>false},
+ '@/lib/follow-up-reminders':require('../src/lib/follow-up-reminders.ts')
 };
 function route(path){const module={exports:{}};const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;vm.runInNewContext('(function(require,module,exports){'+code+'\n})',{TextEncoder,Uint8Array,Date,Number,Error,Set,Promise})(id=>{assert(id in mocks,'Unexpected route dependency: '+id);return mocks[id];},module,module.exports);return module.exports;}
 const revisionRoute=route('src/app/api/crm/revision/route.ts');

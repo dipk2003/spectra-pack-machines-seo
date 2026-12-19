@@ -1,4 +1,19 @@
 export type FollowUpReminder = { id: string; name: string; company: string; machineInterest: string; dueAt: string };
+export type StartupFollowUp = FollowUpReminder & { assignedTo: string; assigneeName: string };
+export const FOLLOW_UP_TIME_ZONE = 'Asia/Kolkata';
+/** Half-open IST calendar day, independent of the computer/server timezone. */
+export function followUpDayBounds(now = Date.now()) {
+  if (!Number.isFinite(now)) throw new RangeError('Invalid follow-up date.');
+  const day = 86_400_000, offset = 330 * 60_000;
+  const start = Math.floor((now + offset) / day) * day - offset;
+  return { start, end: start + day };
+}
+export function followUpPriority(dueAt: string | null | undefined, now = Date.now()): 'overdue' | 'today' | 'upcoming' | null {
+  const due = Date.parse(dueAt || '');
+  if (!Number.isFinite(due) || !Number.isFinite(now)) return null;
+  if (due <= now) return 'overdue';
+  return due < followUpDayBounds(now).end ? 'today' : 'upcoming';
+}
 export type ReminderReceipt = { attempts: number; nextAt: number; expiresAt: number };
 export const REMINDER_REPEAT_MS = 15 * 60_000;
 export const reminderKey = (lead: Pick<FollowUpReminder, 'id' | 'dueAt'>) => `${lead.id}:${lead.dueAt}`;
